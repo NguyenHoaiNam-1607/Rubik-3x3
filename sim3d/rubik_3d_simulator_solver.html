@@ -118,20 +118,18 @@
         <div class="diagram-box">
           <div class="diagram-header">
             <div class="diagram-title">Nhập trạng thái khối mẫu &amp; Giải từng bước 3D</div>
-            <span class="formula-pill" id="solver-status-pill">Sẵn sàng nhập mẫu</span>
           </div>
 
           <div class="scramble-row">
             <input type="text" class="scramble-input" id="solver-scramble-input"
               placeholder="Nhập công thức xáo trộn, ví dụ: R U F' L2 D B'" value="R U2 F' L D' R2 B U'" />
-            <button class="move-btn secondary" id="solver-apply-scramble">Áp dụng công thức</button>
-            <button class="move-btn secondary" id="solver-random-scramble">Xáo trộn ngẫu nhiên</button>
-            <button class="move-btn secondary" id="solver-reset-solved">Khối giải xong</button>
+            <button class="move-btn secondary" id="solver-apply-scramble">Áp Dụng</button>
+            <button class="move-btn secondary" id="solver-random-scramble">Trộn</button>
+            <button class="move-btn secondary" id="solver-reset-solved">Reset</button>
           </div>
 
           <div class="palette-row">
-            <span style="font-size:13.5px; font-weight:600; color:#334155;">Hoặc chọn màu để tô lên bản trải (trừ 6 tâm
-              cố định):</span>
+            <span style="font-size:13.5px; font-weight:600; color:#334155;">Chọn màu rồi bấm sticker trên khối 3D hoặc bản trải (trừ 6 tâm cố định):</span>
             <button class="palette-swatch y active" data-color="y" title="Vàng (U)">U</button>
             <button class="palette-swatch b" data-color="b" title="Xanh dương (R)">R</button>
             <button class="palette-swatch r" data-color="r" title="Đỏ (F)">F</button>
@@ -163,10 +161,11 @@
             </div>
 
             <!-- Right: Enlarged 2D Net (aligned with 3D cube) -->
-            <div style="display:flex; flex-direction:column; gap:10px; align-items:flex-start;">
+            <div class="solver-grid-net" style="display:flex; flex-direction:column; gap:10px; align-items:flex-start;">
               <div class="cube-net paint-net" id="solver-paint-net"></div>
             </div>
           </div>
+          <span class="formula-pill solver-grid-status" id="solver-status-pill">Sẵn sàng nhập mẫu</span>
 
           <!-- Full-width Method Controls, Explanation & Scrollable Stages below 3D + 2D -->
           <div class="solver-method-controls" style="width:100%; margin-top:14px;">
@@ -205,7 +204,7 @@
           <div class="method-detail-box" id="solver-method-detail-box" style="display:none; width:100%;"></div>
           <div class="solver-stages" id="solver-stages"></div>
           <details class="algorithm-library" data-standalone-only>
-            <summary>📚 Công thức mẫu để phát trong chế độ Giải 3D</summary>
+            <summary>📚 Công thức mẫu</summary>
             <p class="algorithm-library-hint">Chọn công thức để tạo trạng thái đầu tương ứng, sau đó xem từng nước hoặc bấm Phát trên mô hình Giải 3D.</p>
             <div id="solver-algorithm-library"></div>
           </details>

@@ -422,6 +422,15 @@ function renderCurriculumIsoSVGs() {
       )}<strong>Đi sang TRÁI (FL)</strong><span class="small">U' L' U L U F U' F'</span><button type="button" class="demo-btn" data-preset="curr-middle-left" data-moves="U',L',U,L,U,F,U',F'" data-method="lbl" data-title="Bước 3 · Chèn cạnh sang Trái">Demo</button></div>
     </div>`);
 
+  const middleFlipMoves = ['R', 'U', 'U', "R'", 'U', 'R', 'U2', "R'", 'U', "F'", "U'", 'F'];
+  const middleFlipBefore = runMoves([...SOLVED], invertMoveList(middleFlipMoves));
+  const middleFlipAfter = runMoves(middleFlipBefore, middleFlipMoves);
+  setHtml('curr-svg-middle-flipped', `
+    <div class="svg-pair method-stage-grid">
+      <div class="diagram">${cubeFromState(middleFlipBefore)}<strong>Trước · Cạnh FR bị đảo màu</strong><span class="small">Trạng thái đầy đủ; xanh ở mặt trước và đỏ ở mặt phải, ngược với tâm hai mặt.</span><button type="button" class="demo-btn" data-preset="curr-middle-flipped" data-moves="${middleFlipMoves.join(',')}" data-method="lbl" data-title="Middle Layer · Sửa cạnh FR bị đảo màu">Demo</button></div>
+      <div class="diagram">${cubeFromState(middleFlipAfter)}<strong>Sau · Cạnh FR đúng hướng và vị trí</strong><span class="small">Cạnh được sửa theo đúng công thức đã nêu.</span></div>
+    </div>`);
+
   // 6. Yellow Cross (Bước 4)
   setHtml('curr-svg-oll', `
     <div class="svg-pair" style="grid-template-columns:repeat(auto-fit,minmax(175px,1fr));">
@@ -457,11 +466,34 @@ function renderCurriculumIsoSVGs() {
       )}<strong>4a. Lật góc vàng tại UFR</strong><span class="small">Lặp R' D' R D đến khi sticker vàng hướng lên U</span><button type="button" class="demo-btn" data-preset="curr-oll-corner-twist" data-moves="R',D',R,D,R',D',R,D,R',D',R,D,R',D',R,D" data-highlight="4,13,22,8,9,20" data-method="lbl" data-title="Bước 4a · Định hướng góc vàng tại UFR">Demo</button></div>
     </div>`);
 
+  const ollCornerCases = [
+    { id: 'sune', title: 'Sune · OLL 27', moves: movesFromText("R U R' U R U2 R'") },
+    { id: 'anti-sune', title: 'Anti-Sune · OLL 26', moves: movesFromText("R U2 R' U' R U' R'") },
+    { id: 'h', title: 'H · OLL 21', moves: movesFromText("R U R' U R U' R' U R U2 R'") },
+    { id: 'pi', title: 'Pi · OLL 22', moves: movesFromText("R U2 R2 U' R2 U' R2 U2 R") },
+    { id: 'u', title: 'U · OLL 23', moves: movesFromText("R2 D R' U2 R D' R' U2 R'") },
+    { id: 't', title: 'T · OLL 24', moves: movesFromText("L F R' F' L' F R F'") },
+    { id: 'bowtie', title: 'Bowtie · OLL 25', moves: movesFromText("F R' F' L F R F' L'") }
+  ];
+  setHtml('curr-svg-oll-cases', `
+    <div class="grid">
+      ${ollCornerCases.map(example => {
+        const before = runMoves([...SOLVED], invertMoveList(example.moves));
+        return `<div class="diagram">${cubeFromState(before)}<strong>${example.title}</strong><span class="small">Trạng thái ban đầu · F2L và dấu cộng vàng đã xong</span><button type="button" class="demo-btn" data-preset="curr-example-oll-${example.id}" data-moves="${example.moves.join(',')}" data-method="cfop" data-title="OLL góc · ${example.title}">Demo</button></div>`;
+      }).join('')}
+    </div>`);
+
   const pllCornerMoves = ['U', "R'", 'F', "R'", 'B2', 'R', "F'", "R'", 'B2', 'R2', "U'"];
   const pllCornerBefore = runMoves([...SOLVED], invertMoveList(pllCornerMoves));
   renderExampleStates('curr-svg-pll-corners', [
     { state: pllCornerBefore, title: 'Trước · UFR là góc đúng', note: 'Mặt U vàng, cạnh đã đúng; ba góc còn lại cần hoán vị.' },
     { state: runMoves(pllCornerBefore, pllCornerMoves), title: 'Sau · Ba góc vào vị trí', note: 'UFR giữ nguyên; khối trở về trạng thái hoàn chỉnh.' }
+  ]);
+  const pllYMoves = movesFromText("F R U' R' U' R U R' F' R U R' U' R' F R F'");
+  const pllYBefore = runMoves([...SOLVED], invertMoveList(pllYMoves));
+  renderExampleStates('curr-example-pll-y', [
+    { state: pllYBefore, title: 'Trước · Không có cặp headlights', note: 'Trạng thái Y-perm; các sticker vàng đã hướng đúng.' },
+    { state: runMoves(pllYBefore, pllYMoves), title: 'Sau · Hoán vị hoàn tất', note: 'Y-perm đưa khối về trạng thái giải.' }
   ]);
   setHtml('curr-svg-pll', `
     <div class="svg-pair">
@@ -477,6 +509,18 @@ function renderCurriculumIsoSVGs() {
           title: 'Ub-perm',
           moves: ['R2', 'U', 'R', 'U', "R'", "U'", "R'", "U'", "R'", 'U', "R'"],
           note: 'Xoay vòng ba cạnh theo chiều ngược lại.'
+        },
+        {
+          id: 'curr-pll-ua-case3',
+          title: 'Case 3 · Ua + U + Ua + U′',
+          moves: ['R', "U'", 'R', 'U', 'R', 'U', 'R', "U'", "R'", "U'", 'R2', 'U', 'R', "U'", 'R', 'U', 'R', 'U', 'R', "U'", "R'", "U'", 'R2', "U'"],
+          note: 'Trạng thái ban đầu cho hai lượt Ua có căn U.'
+        },
+        {
+          id: 'curr-pll-ua-case4',
+          title: 'Case 4 · Ua + U′ + Ua + U',
+          moves: ['R', "U'", 'R', 'U', 'R', 'U', 'R', "U'", "R'", "U'", 'R2', "U'", 'R', "U'", 'R', 'U', 'R', 'U', 'R', "U'", "R'", "U'", 'R2', 'U'],
+          note: 'Trạng thái ban đầu cho setup U′ và hai lượt Ua.'
         }
       ].map(example => {
         const before = runMoves([...SOLVED], invertMoveList(example.moves));

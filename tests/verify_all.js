@@ -109,10 +109,10 @@ svgSb.renderCurriculumIsoSVGs();
 
 const expectedSvgIds = [
   'curr-svg-pieces', 'curr-svg-notation', 'curr-svg-cross', 'curr-svg-corners',
-  'curr-svg-middle', 'curr-svg-oll', 'curr-svg-oll-twist', 'curr-svg-pll', 'curr-svg-f2l', 'curr-svg-err-cross',
+  'curr-svg-middle', 'curr-svg-middle-flipped', 'curr-svg-oll', 'curr-svg-oll-cases', 'curr-svg-oll-twist', 'curr-svg-pll', 'curr-svg-f2l', 'curr-svg-err-cross',
   'curr-svg-pll-corners',
   'curr-svg-roux', 'curr-svg-zz', 'curr-svg-petrus',
-  'curr-example-lbl', 'curr-example-sune', 'curr-example-pll-t', 'curr-example-cfop',
+  'curr-example-lbl', 'curr-example-sune', 'curr-example-pll-t', 'curr-example-pll-y', 'curr-example-cfop',
   'curr-example-roux', 'curr-example-zz', 'curr-example-petrus', 'curr-example-1',
   'curr-example-2', 'curr-example-3', 'curr-example-error-a', 'curr-example-error-b',
   'svg-sec1-center', 'svg-step-1', 'svg-step-2', 'svg-step-3-right', 'svg-step-3-left', 'svg-step-4'
@@ -122,6 +122,8 @@ for (const id of expectedSvgIds) {
 }
 for (const [id, expectedStages] of [
   ['curr-svg-pll-corners', 2],
+  ['curr-svg-middle-flipped', 2],
+  ['curr-example-pll-y', 2],
   ['curr-svg-roux', 4],
   ['curr-svg-zz', 2],
   ['curr-svg-petrus', 4],
@@ -149,7 +151,7 @@ for (const [id, expectedStages] of [
   }
   for (const id of [
     'curr-svg-pll-corners', 'curr-example-lbl', 'curr-example-1', 'curr-example-2',
-    'curr-example-3', 'curr-example-sune', 'curr-example-pll-t', 'curr-example-cfop',
+    'curr-example-3', 'curr-example-sune', 'curr-example-pll-t', 'curr-example-pll-y', 'curr-example-cfop',
     'curr-example-roux', 'curr-example-zz', 'curr-example-petrus',
     'curr-example-error-a', 'curr-example-error-b'
   ]) {
@@ -173,9 +175,11 @@ for (const [id, expectedCount] of [
   ['curr-svg-cross', 2],
   ['curr-svg-corners', 3],
   ['curr-svg-middle', 2],
+  ['curr-svg-middle-flipped', 1],
   ['curr-svg-oll', 4],
+  ['curr-svg-oll-cases', 7],
   ['curr-svg-oll-twist', 1],
-  ['curr-svg-pll', 2],
+  ['curr-svg-pll', 4],
   ['curr-svg-f2l', 2],
   ['curr-svg-err-cross', 2]
 ]) {
@@ -190,6 +194,25 @@ if (middleSvgDiagrams.length !== 2 ||
   !middleSvgDiagrams[1].includes('fill="#ef4444"') ||
   middleSvgDiagrams[1].includes('fill="#2563eb"')) {
   throw new Error('Middle-layer left demo must show green L and red F faces, opposite the right-side blue R face');
+}
+const middleFlippedSvg = svgHtmlById.get('curr-svg-middle-flipped') || '';
+if (!middleFlippedSvg.includes('data-preset="curr-middle-flipped"') ||
+  !middleFlippedSvg.includes(`data-moves="R,U,U,R',U,R,U2,R',U,F',U',F"`) ||
+  !middleFlippedSvg.includes('>Demo</button>') ||
+  middleFlippedSvg.includes('Demo đẩy cạnh')) {
+  throw new Error('Reversed-color middle-layer demo must use the requested formula and consistent button label');
+}
+if (middleFlippedSvg.includes('fill="#94a3b8"')) {
+  throw new Error('Reversed-color middle-layer initial state must show the full cube');
+}
+const ollCasesHtml = svgHtmlById.get('curr-svg-oll-cases') || '';
+const ollCasePresets = [...ollCasesHtml.matchAll(/data-preset="(curr-example-oll-[^"]+)"/g)]
+  .map(match => match[1]);
+if (ollCasePresets.length !== 7 || new Set(ollCasePresets).size !== 7) {
+  throw new Error('Expected seven distinct OLL corner case illustrations and demos');
+}
+if ((ollCasesHtml.match(/>Demo<\/button>/g) || []).length !== 7 || ollCasesHtml.includes('Demo case')) {
+  throw new Error('All seven 2-Look OLL case buttons must use the label Demo');
 }
 const ollSvg = svgHtmlById.get('curr-svg-oll') || '';
 for (const preset of ['curr-oll-dot', 'curr-oll-l', 'curr-oll-line', 'curr-oll-cross']) {
@@ -209,7 +232,7 @@ for (const [preset, moves] of [
 }
 for (const preset of [
   'curr-example-1', 'curr-example-2', 'curr-example-sune', 'curr-pll-corners',
-  'curr-pll-t', 'curr-pll-h', 'curr-pll-z', 'curr-roux-lse'
+  'curr-pll-t', 'curr-pll-h', 'curr-pll-z', 'curr-pll-y', 'curr-roux-lse'
 ]) {
   const matches = [...currHtml.matchAll(new RegExp(`data-preset="${preset}"`, 'g'))];
   if (matches.length !== 1) throw new Error(`Expected one inline demo for ${preset}, found ${matches.length}`);
@@ -268,6 +291,20 @@ const middleRightState = loadDemoPresetState('curr-middle-right', "U R U' R' U' 
 if (middleRightState[7] !== 'b' || middleRightState[13] !== 'b' || middleRightState[22] !== 'r') {
   throw new Error('Middle-layer right demo must keep the blue edge aligned to the R face');
 }
+const middleFlippedSolved = vm.runInContext('[...SOLVED]', simSb);
+const middleFlippedMoves = "R U U R' U R U2 R' U F' U' F";
+const middleFlippedState = loadDemoPresetState('curr-middle-flipped', middleFlippedMoves);
+if (simSb.validateCubeState(middleFlippedState) !== null ||
+  middleFlippedState[23] !== 'b' || middleFlippedState[12] !== 'r') {
+  throw new Error('Reversed-color middle-layer demo must start with a full legal cube and the FR edge flipped');
+}
+const middleFlippedAfter = simSb.runMoveList(
+  middleFlippedState,
+  middleFlippedMoves.split(' ')
+);
+if (!middleFlippedAfter.every((color, index) => color === middleFlippedSolved[index])) {
+  throw new Error('Reversed-color middle-layer demo must correct the FR edge using the requested formula');
+}
 for (const preset of ['curr-middle-left', 'guide-step-3-left']) {
   const state = loadDemoPresetState(preset, "U' L' U L U F U' F'");
   if (state[7] !== 'g' || state[19] !== 'r' || state[22] !== 'r' ||
@@ -285,11 +322,42 @@ if (parsedHighlights.join(',') !== '4,13,53') {
 }
 const { SOLVED, ALL18_MOVES, ALL_CORNER_SLOTS, ALL_EDGE_SLOTS, invertMoveList } =
   vm.runInContext('({ SOLVED, ALL18_MOVES, ALL_CORNER_SLOTS, ALL_EDGE_SLOTS, invertMoveList })', simSb);
+const mappedStickerIndexes = vm.runInContext(`[
+  stickerIndexAtFace(-1, -1, -1, 'u'),
+  stickerIndexAtFace(1, -1, 1, 'r'),
+  stickerIndexAtFace(-1, -1, 1, 'f'),
+  stickerIndexAtFace(1, 1, 1, 'd'),
+  stickerIndexAtFace(-1, 1, -1, 'l'),
+  stickerIndexAtFace(1, -1, -1, 'b')
+]`, simSb);
+if (mappedStickerIndexes.join(',') !== '0,9,18,29,42,45') {
+  throw new Error('3D paint targets must map each visible cubie face to its matching net sticker index');
+}
+vm.runInContext("solverSelectedColor = 'g'; paintSolverSticker(18);", simSb);
+const paintedState = vm.runInContext('solverInitialState.slice()', simSb);
+if (paintedState[18] !== 'g' || paintedState[22] !== SOLVED[22]) {
+  throw new Error('Painting a 3D sticker must update that sticker without changing the fixed center');
+}
+vm.runInContext("applySolverScramble(['R', 'U'], false);", simSb);
+const appliedScrambleState = vm.runInContext('solverInitialState.slice()', simSb);
+const appliedCurrentState = vm.runInContext('solverCurrentState.slice()', simSb);
+const expectedScrambleState = simSb.runMoveList([...SOLVED], ['R', 'U']);
+if (!appliedScrambleState.every((color, index) => color === expectedScrambleState[index]) ||
+  !appliedCurrentState.every((color, index) => color === expectedScrambleState[index])) {
+  throw new Error('Applying a formula must compute its result from the solved cube state');
+}
 const customMoveSet = new Set([...ALL18_MOVES, 'M', "M'", 'M2']);
 const { MOVE_DEF, MOVE_DEF_EXT, getLayerCubies } =
   vm.runInContext('({ MOVE_DEF, MOVE_DEF_EXT, getLayerCubies })', simSb);
 const simulatorHtml = fs.readFileSync(path.join(base, 'sim3d/rubik_3d_simulator_solver.html'), 'utf8');
 const simulatorApp = fs.readFileSync(path.join(base, 'js/ui/sim3d_app.js'), 'utf8');
+if (!simulatorHtml.includes('id="solver-apply-scramble">Áp Dụng</button>') ||
+  !simulatorHtml.includes('id="solver-random-scramble">Trộn</button>') ||
+  !simulatorHtml.includes('id="solver-reset-solved">Reset</button>') ||
+  !simulatorHtml.includes('<summary>📚 Công thức mẫu</summary>') ||
+  !/<\/div>\s*<\/div>\s*<span class="formula-pill solver-grid-status" id="solver-status-pill">/.test(simulatorHtml)) {
+  throw new Error('Solver controls must use the requested labels and place the status pill below the solver grid');
+}
 if ((simulatorHtml.match(/data-standalone-only/g) || []).length !== 2 ||
   !simulatorApp.includes("querySelectorAll('[data-standalone-only]')")) {
   throw new Error('Standalone-only formula libraries must be hidden when the simulator is embedded');
@@ -660,6 +728,37 @@ if (!example2Start.every((color, index) => color === example2FromMoves[index])) 
 const isF2LSolved = state =>
   state.slice(27, 36).every(color => color === 'w') &&
   [9, 18, 36, 45].every(offset => state.slice(offset + 3, offset + 9).every(color => color === state[offset + 4]));
+for (const match of ollCasesHtml.matchAll(/data-preset="(curr-example-oll-[^"]+)" data-moves="([^"]+)"/g)) {
+  const preset = match[1];
+  const moves = match[2].split(',');
+  const start = simSb.runMoveList([...SOLVED], invertMoveList(moves));
+  if (simSb.validateCubeState(start) !== null || !isF2LSolved(start) ||
+    ![1, 3, 5, 7].every(index => start[index] === 'y') ||
+    !simSb.runMoveList(start, moves).every((color, index) => color === SOLVED[index])) {
+    throw new Error(`${preset} must show a valid OLL corner case with solved F2L and yellow cross, solved by its demo`);
+  }
+}
+for (const preset of ['curr-pll-ua-case3', 'curr-pll-ua-case4']) {
+  const button = (svgHtmlById.get('curr-svg-pll') || '')
+    .match(new RegExp(`data-preset="${preset}" data-moves="([^"]+)"`));
+  if (!button) throw new Error(`Missing dedicated PLL edge case demo for ${preset}`);
+  const moves = button[1].split(',');
+  const start = simSb.runMoveList([...SOLVED], invertMoveList(moves));
+  if (simSb.validateCubeState(start) !== null ||
+    !simSb.runMoveList(start, moves).every((color, index) => color === SOLVED[index])) {
+    throw new Error(`${preset} must start from a valid cube state solved by its demo`);
+  }
+}
+const yPermButton = currHtml.match(/data-preset="curr-pll-y" data-moves="([^"]+)"/);
+if (!yPermButton) throw new Error('Missing dedicated no-headlights Y-perm demo');
+const yPermMoves = yPermButton[1].split(',');
+const yPermStart = simSb.runMoveList([...SOLVED], invertMoveList(yPermMoves));
+const hasHeadlights = [[18, 20], [9, 11], [45, 47], [36, 38]]
+  .some(([a, b]) => yPermStart[a] === yPermStart[b]);
+if (simSb.validateCubeState(yPermStart) !== null || hasHeadlights ||
+  !simSb.runMoveList(yPermStart, yPermMoves).every((color, index) => color === SOLVED[index])) {
+  throw new Error('Y-perm demo must show a valid no-headlights state and solve with its listed formula');
+}
 if (!isF2LSolved(example2Start) || example2Start[1] !== 'y' || example2Start[3] !== 'y') {
   throw new Error('Example 2 must start with solved F2L and the stated L-shaped yellow edges');
 }
@@ -706,6 +805,42 @@ for (const [preset, moves] of [
     throw new Error(`${preset} does not animate a valid full-color cube back to solved`);
   }
 }
+
+const originalGetElementById = simSb.document.getElementById;
+const originalCreateElement = simSb.document.createElement;
+const formulaInput = { value: 'R U' };
+simSb.document.getElementById = id =>
+  id === 'solver-scramble-input' ? formulaInput : originalGetElementById(id);
+simSb.document.createElement = () => dummyEl();
+vm.runInContext('solverFlatMoves = []; ensureInputFormulaPlan();', simSb);
+const formulaPlanForward = vm.runInContext(`({
+  initial: solverInitialState.slice(),
+  current: solverCurrentState.slice(),
+  planStart: solverPlanStartState.slice(),
+  moves: solverFlatMoves.map(item => item.move),
+  cursor: solverCursor,
+  stageId: solverFlatMoves[0]?.stageId
+})`, simSb);
+const formulaResult = simSb.runMoveList([...SOLVED], ['R', 'U']);
+if (!formulaPlanForward.initial.every((color, index) => color === formulaResult[index]) ||
+  !formulaPlanForward.current.every((color, index) => color === SOLVED[index]) ||
+  !formulaPlanForward.planStart.every((color, index) => color === SOLVED[index]) ||
+  formulaPlanForward.moves.join(',') !== 'R,U' || formulaPlanForward.cursor !== 0 ||
+  formulaPlanForward.stageId !== 'input-formula') {
+  throw new Error('Playback without solver steps must create a forward plan from the entered formula');
+}
+vm.runInContext('solverFlatMoves = []; ensureInputFormulaPlan(true);', simSb);
+const formulaPlanBackward = vm.runInContext(`({
+  current: solverCurrentState.slice(),
+  cursor: solverCursor,
+  total: solverFlatMoves.length
+})`, simSb);
+if (!formulaPlanBackward.current.every((color, index) => color === formulaResult[index]) ||
+  formulaPlanBackward.cursor !== formulaPlanBackward.total || formulaPlanBackward.total !== 2) {
+  throw new Error('Previous-step fallback must position at the end of the entered formula sequence');
+}
+simSb.document.getElementById = originalGetElementById;
+simSb.document.createElement = originalCreateElement;
 
 console.log('VERIFY_ALL_PASSED', {
   htmlPages: htmlFiles.length,

@@ -432,14 +432,18 @@ renderNet(document.getElementById('cube-net'), state);
 const MOVE_DEF_EXT = {
   ...MOVE_DEF,
 };
- function stickerAtFace(st, x, y, z, key) {
-  if (key === 'u' && y === -1) return st[(z + 1) * 3 + (x + 1)];
-  if (key === 'r' && x === 1) return st[9 + (y + 1) * 3 + (1 - z)];
-  if (key === 'f' && z === 1) return st[18 + (y + 1) * 3 + (x + 1)];
-  if (key === 'd' && y === 1) return st[27 + (1 - z) * 3 + (x + 1)];
-  if (key === 'l' && x === -1) return st[36 + (y + 1) * 3 + (z + 1)];
-  if (key === 'b' && z === -1) return st[45 + (y + 1) * 3 + (1 - x)];
-  return null;
+function stickerIndexAtFace(x, y, z, key) {
+  if (key === 'u' && y === -1) return (z + 1) * 3 + (x + 1);
+  if (key === 'r' && x === 1) return 9 + (y + 1) * 3 + (1 - z);
+  if (key === 'f' && z === 1) return 18 + (y + 1) * 3 + (x + 1);
+  if (key === 'd' && y === 1) return 27 + (1 - z) * 3 + (x + 1);
+  if (key === 'l' && x === -1) return 36 + (y + 1) * 3 + (z + 1);
+  if (key === 'b' && z === -1) return 45 + (y + 1) * 3 + (1 - x);
+  return -1;
+}
+function stickerAtFace(st, x, y, z, key) {
+  const index = stickerIndexAtFace(x, y, z, key);
+  return index < 0 ? null : st[index];
 }
  function build3DCubeFromState(targetPivot, stickerArr, rotX, rotY) {
   targetPivot.innerHTML = '';
@@ -459,10 +463,15 @@ const MOVE_DEF_EXT = {
           { key: 'l', label: x === -1 && y === 0 && z === 0 ? 'L' : '' }
         ];
         keys.forEach(k => {
-          const col = stickerAtFace(stickerArr, x, y, z, k.key);
+          const stickerIndex = stickerIndexAtFace(x, y, z, k.key);
+          const col = stickerIndex < 0 ? null : stickerArr[stickerIndex];
           const faceEl = document.createElement('div');
           faceEl.className = 'cubie-face' + (col ? ` sticker-${col}` : '');
           faceEl.style.transform = FACE_TRANSFORMS[k.key];
+          if (stickerIndex >= 0) {
+            faceEl.dataset.stickerIndex = String(stickerIndex);
+            if (stickerIndex % 9 !== 4) faceEl.classList.add('paintable');
+          }
           if (k.label) faceEl.textContent = k.label;
           el.appendChild(faceEl);
         });
@@ -489,6 +498,7 @@ let solverDurationMs = 850;
 let solverStages = [];
 let solverFlatMoves = []; // [{ move, stageTitle, stageId, chipEl }]
 let solverCursor = 0;
+let solverPlanStartState = [...SOLVED];
 let solverPlaying = false;
 let solverBusy = false;
 let solverAnimId = null;
@@ -539,14 +549,7 @@ function focusSolverStage(stageCard) {
       sticker.className = `sticker ${displayState[idx]}` + (i === 4 ? ' center-fixed' : '');
       if (i === 4) sticker.textContent = f.label;
       else {
-        sticker.addEventListener('click', () => {
-          stopSolverPlayback();
-          solverInitialState[idx] = solverSelectedColor;
-          solverCurrentState = [...solverInitialState];
-          clearSolverPlan();
-          renderSolverPaintNet();
-          solverCubies = build3DCubeFromState(solverPivotEl, getSolverDisplayState(), solverViewRotX, solverViewRotY);
-        });
+        sticker.addEventListener('click', () => paintSolverSticker(idx));
       }
       faceDiv.appendChild(sticker);
     }
@@ -554,6 +557,15 @@ function focusSolverStage(stageCard) {
   });
   solverNetEl.innerHTML = '';
   solverNetEl.appendChild(net);
+}
+function paintSolverSticker(index) {
+  if (!Number.isInteger(index) || index < 0 || index >= 54 || index % 9 === 4) return;
+  stopSolverPlayback();
+  solverInitialState[index] = solverSelectedColor;
+  solverCurrentState = [...solverInitialState];
+  clearSolverPlan();
+  renderSolverPaintNet();
+  solverCubies = build3DCubeFromState(solverPivotEl, getSolverDisplayState(), solverViewRotX, solverViewRotY);
 }
  function clearSolverPlan() {
   stopSolverPlayback(true);
@@ -566,6 +578,8 @@ function focusSolverStage(stageCard) {
   solverErrEl.style.display = 'none';
   solverStatusEl.textContent = 'Đã cập nhật mẫu — bấm Giải để tạo bước';
   solverTraceEl.innerHTML = '<strong>Hướng dẫn:</strong> Bấm <strong>★ Giải</strong> để xem lời giải từng bước.';
+  document.getElementById('solver-prev-step').disabled = false;
+  document.getElementById('solver-next-step').disabled = false;
 }
  function getSolverDisplayState() {
    if (!solverCustomHighlightMask) return [...solverCurrentState];
@@ -575,6 +589,7 @@ function focusSolverStage(stageCard) {
    stopSolverPlayback(true);
    solverInitialState = [...initialState];
    solverCurrentState = [...initialState];
+   solverPlanStartState = [...initialState];
    solverCustomHighlightIndexes = [...highlightIndexes];
    solverCustomHighlightMask = highlightIndexes && highlightIndexes.length
      ? Array.from({ length: 54 }, (_, idx) => highlightIndexes.includes(idx) ? 'h' : 'n')
@@ -638,8 +653,11 @@ function focusSolverStage(stageCard) {
     const cur = solverFlatMoves[solverCursor];
     cur.stageCard.classList.add('active-stage');
   }
+  const lastMoveIsInputFormula =
+    solverFlatMoves[solverFlatMoves.length - 1]?.stageId === 'input-formula';
+  const completedStatus = lastMoveIsInputFormula ? 'Đã phát xong công thức' : 'Khối đã giải xong!';
   solverStatusEl.textContent = solverCursor >= solverFlatMoves.length
-    ? 'Khối đã giải xong!'
+    ? completedStatus
     : `Bước ${solverCursor} / ${solverFlatMoves.length}`;
   const prevBtn = document.getElementById('solver-prev-step');
   const nextBtn = document.getElementById('solver-next-step');
@@ -702,7 +720,9 @@ function focusSolverStage(stageCard) {
       solverTraceEl.innerHTML = `<strong>✓ Đã phát lại xong giai đoạn:</strong> ${item.stageTitle}.`;
     } else if (solverCursor >= solverFlatMoves.length) {
       stopSolverPlayback(true);
-      solverTraceEl.innerHTML = '<strong>Hoàn tất!</strong> Khối Rubik đã được giải xong hoàn toàn.';
+      solverTraceEl.innerHTML = item.stageId === 'input-formula'
+        ? '<strong>Hoàn tất!</strong> Đã phát xong công thức nhập vào.'
+        : '<strong>Hoàn tất!</strong> Khối Rubik đã được giải xong hoàn toàn.';
     } else if (solverPlaying) {
       if (nextItem.stageId !== item.stageId) {
         solverTraceEl.innerHTML = `<strong>✓ Hoàn thành ${item.stageTitle}!</strong> Dừng <strong>3 giây</strong> để quan sát trước khi chuyển sang <em>${nextItem.stageTitle}</em>...`;
@@ -735,6 +755,55 @@ function focusSolverStage(stageCard) {
   }
   return tokens;
 }
+ function applySolverScramble(tokens, animateFromSolved) {
+   const resultState = runMoveList([...SOLVED], tokens);
+   stopSolverPlayback(true);
+   solverInitialState = resultState;
+   solverCurrentState = animateFromSolved ? [...SOLVED] : [...resultState];
+   solverPlanStartState = [...solverCurrentState];
+   clearSolverPlan();
+   renderSolverPaintNet();
+   solverCubies = build3DCubeFromState(solverPivotEl, getSolverDisplayState(), solverViewRotX, solverViewRotY);
+   if (!animateFromSolved || tokens.length === 0) return;
+   const animateNext = index => {
+     if (index >= tokens.length) {
+       solverStatusEl.textContent = `Đã áp dụng ${tokens.length} phép xoay`;
+       return;
+     }
+     solverStatusEl.textContent = `Đang áp dụng ${index + 1}/${tokens.length}`;
+     animateSolverMove(tokens[index], false, () => animateNext(index + 1));
+   };
+   animateNext(0);
+ }
+ function ensureInputFormulaPlan(startAtEnd = false) {
+   if (solverFlatMoves.length > 0) return true;
+   const tokens = parseScrambleText(document.getElementById('solver-scramble-input')?.value || '');
+   if (!tokens || tokens.length === 0) {
+     solverErrEl.textContent = tokens
+       ? 'Hãy nhập công thức trước khi phát từng bước.'
+       : 'Công thức chứa ký hiệu không hợp lệ. Chỉ dùng: U, D, R, L, F, B (kèm \' hoặc 2).';
+     solverErrEl.style.display = 'block';
+     return false;
+   }
+   const resultState = runMoveList([...SOLVED], tokens);
+   renderCustomSolverPlan(
+     [...SOLVED],
+     'Công thức nhập vào',
+     tokens,
+     Array.from({ length: 54 }, (_, index) => index)
+   );
+   solverInitialState = resultState;
+   solverStages[0].id = 'input-formula';
+   solverFlatMoves.forEach(item => { item.stageId = 'input-formula'; });
+   if (startAtEnd) {
+     solverCursor = solverFlatMoves.length;
+     solverCurrentState = [...resultState];
+     renderSolverPaintNet();
+     solverCubies = build3DCubeFromState(solverPivotEl, getSolverDisplayState(), solverViewRotX, solverViewRotY);
+     updateSolverHighlights();
+   }
+   return true;
+ }
  // Palette buttons
 document.querySelectorAll('.palette-swatch[data-color]').forEach(btn => {
   btn.addEventListener('click', () => {
@@ -751,12 +820,7 @@ document.getElementById('solver-apply-scramble')?.addEventListener('click', () =
     solverErrEl.style.display = 'block';
     return;
   }
-  stopSolverPlayback(true);
-  solverInitialState = runMoveList([...SOLVED], tokens);
-  solverCurrentState = [...solverInitialState];
-  clearSolverPlan();
-  renderSolverPaintNet();
-  solverCubies = build3DCubeFromState(solverPivotEl, getSolverDisplayState(), solverViewRotX, solverViewRotY);
+  applySolverScramble(tokens, true);
 });
  document.getElementById('solver-random-scramble')?.addEventListener('click', () => {
   const scram = [];
@@ -834,6 +898,7 @@ document.getElementById('solver-solve-btn')?.addEventListener('click', () => {
     : solveStages;
   solverErrEl.style.display = 'none';
   solverCurrentState = [...solverInitialState];
+  solverPlanStartState = [...solverInitialState];
   renderSolverPaintNet();
   solverCubies = build3DCubeFromState(solverPivotEl, getSolverDisplayState(), solverViewRotX, solverViewRotY);
    solverStages = stages;
@@ -863,7 +928,7 @@ document.getElementById('solver-solve-btn')?.addEventListener('click', () => {
       const endIdx = startIdx + st.moves.length;
       replayBtn.addEventListener('click', () => {
         stopSolverPlayback();
-        let stAtStart = [...solverInitialState];
+        let stAtStart = [...solverPlanStartState];
         if (solverCustomHighlightMask) {
           solverCustomHighlightMask = Array.from({ length: 54 }, (_, idx) =>
             solverCustomHighlightIndexes.includes(idx) ? 'h' : 'n');
@@ -932,14 +997,14 @@ document.getElementById('solver-solve-btn')?.addEventListener('click', () => {
 });
  // Playback buttons
 solverPlayBtn?.addEventListener('click', () => {
-  if (solverFlatMoves.length === 0) return;
+  if (!ensureInputFormulaPlan()) return;
   if (solverPlaying) {
     solverPlaying = false;
     solverPlayBtn.textContent = '▶';
   } else {
     if (solverCursor >= solverFlatMoves.length) {
       solverCursor = 0;
-      solverCurrentState = [...solverInitialState];
+      solverCurrentState = [...solverPlanStartState];
       if (solverCustomHighlightMask) {
         solverCustomHighlightMask = Array.from({ length: 54 }, (_, idx) =>
           solverCustomHighlightIndexes.includes(idx) ? 'h' : 'n');
@@ -954,16 +1019,19 @@ solverPlayBtn?.addEventListener('click', () => {
   }
 });
  document.getElementById('solver-next-step')?.addEventListener('click', () => {
+  if (!ensureInputFormulaPlan()) return;
   stopSolverPlayback();
   stepForwardSolver();
 });
  document.getElementById('solver-prev-step')?.addEventListener('click', () => {
+  if (!ensureInputFormulaPlan(true)) return;
   stepBackwardSolver();
 });
  document.getElementById('solver-to-start')?.addEventListener('click', () => {
+  if (!ensureInputFormulaPlan()) return;
   stopSolverPlayback(true);
   solverCursor = 0;
-  solverCurrentState = [...solverInitialState];
+  solverCurrentState = [...solverPlanStartState];
   if (solverCustomHighlightMask) {
     solverCustomHighlightMask = Array.from({ length: 54 }, (_, idx) =>
       solverCustomHighlightIndexes.includes(idx) ? 'h' : 'n');
@@ -977,14 +1045,26 @@ solverPlayBtn?.addEventListener('click', () => {
 let solverDragging = false;
 let solverDragX = 0;
 let solverDragY = 0;
+let solverPointerStartX = 0;
+let solverPointerStartY = 0;
+let solverPointerMoved = false;
+let solverPaintStickerIndex = null;
 solverSceneEl?.addEventListener('pointerdown', e => {
   solverDragging = true;
   solverDragX = e.clientX;
   solverDragY = e.clientY;
+  solverPointerStartX = e.clientX;
+  solverPointerStartY = e.clientY;
+  solverPointerMoved = false;
+  const paintFace = e.target.closest?.('.cubie-face.paintable');
+  solverPaintStickerIndex = paintFace ? Number(paintFace.dataset.stickerIndex) : null;
   solverSceneEl.setPointerCapture(e.pointerId);
 });
 solverSceneEl?.addEventListener('pointermove', e => {
   if (!solverDragging) return;
+  if (!solverPointerMoved &&
+    Math.hypot(e.clientX - solverPointerStartX, e.clientY - solverPointerStartY) < 4) return;
+  solverPointerMoved = true;
   const dx = e.clientX - solverDragX;
   const dy = e.clientY - solverDragY;
   solverDragX = e.clientX;
@@ -993,8 +1073,18 @@ solverSceneEl?.addEventListener('pointermove', e => {
   solverViewRotX = Math.max(-85, Math.min(85, solverViewRotX - dy * 0.55));
   solverPivotEl.style.transform = `rotateX(${solverViewRotX}deg) rotateY(${solverViewRotY}deg)`;
 });
-solverSceneEl?.addEventListener('pointerup', () => { solverDragging = false; });
-solverSceneEl?.addEventListener('pointercancel', () => { solverDragging = false; });
+solverSceneEl?.addEventListener('pointerup', () => {
+  const stickerIndex = !solverPointerMoved ? solverPaintStickerIndex : null;
+  solverDragging = false;
+  solverPaintStickerIndex = null;
+  solverPointerMoved = false;
+  if (stickerIndex !== null) paintSolverSticker(stickerIndex);
+});
+solverSceneEl?.addEventListener('pointercancel', () => {
+  solverDragging = false;
+  solverPaintStickerIndex = null;
+  solverPointerMoved = false;
+});
  document.querySelectorAll('.solver-speed-btn[data-speed]').forEach(btn => {
   btn.addEventListener('click', () => {
     solverDurationMs = Number(btn.dataset.speed);
@@ -1025,8 +1115,9 @@ document.querySelectorAll('.mode-btn[data-sim-mode]').forEach(btn => {
     }
   });
 });
- // Initialize Section 3 Solve Mode with default scramble
-document.getElementById('solver-apply-scramble')?.click();
+ // Initialize the default sample without playing its moves on page load.
+const initialScrambleTokens = parseScrambleText(document.getElementById('solver-scramble-input')?.value || '');
+if (initialScrambleTokens) applySolverScramble(initialScrambleTokens, false);
  // URL params support for reusable standalone & embedded demos
 (function initFromQuery() {
   const params = new URLSearchParams(window.location.search);
@@ -1146,6 +1237,8 @@ document.getElementById('solver-apply-scramble')?.click();
             ['n','n','n','n','n','n','n','n','n'],
             ['n','n','n','n','g','n','g','g','g']
           );
+        } else if (customPreset === 'curr-middle-flipped') {
+          customState = runMoveList([...SOLVED], invertMoveList(customMoves));
         } else if (customPreset === 'curr-oll-dot') {
           customState = makeOllEdgeState([]);
         } else if (customPreset === 'curr-oll-l') {
@@ -1239,8 +1332,6 @@ document.getElementById('solver-apply-scramble')?.click();
         if (!solverPlaying && solverFlatMoves.length > 0) solverPlayBtn?.click();
       }, 250);
     }
-  } else if (!customPreset) {
-    document.getElementById('solver-apply-scramble')?.click();
   }
   if (isEmbed && window.parent && window.parent !== window) {
     const postHeight = () => {

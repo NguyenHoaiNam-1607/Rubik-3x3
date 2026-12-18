@@ -64,6 +64,9 @@ article section {
 article h2 { font-size: 22px; margin: 0 0 14px; padding-bottom: 8px; border-bottom: 2px solid var(--border); color: #0f172a; line-height: 1.3; }
 article h3 { font-size: 18px; margin: 20px 0 8px; color: #0f172a; }
 article h4 { margin: 12px 0 6px; color: #1e293b; }
+#app-sidebar .side-nav-subitem { padding-left: 20px; font-size: 12.5px; font-weight: 500; }
+#lbl > .lbl-step { padding: 20px 0 0; margin: 20px 0 0; border: 0; border-top: 1px solid var(--border); border-radius: 0; background: transparent; box-shadow: none; }
+#lbl > .lbl-step > h3 { margin: 0 0 14px; padding-bottom: 8px; border-bottom: 2px solid var(--border); color: #0f172a; font-size: 20px; line-height: 1.3; }
 
 .pills { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
 .pill {
@@ -245,6 +248,7 @@ iframe.demo-iframe { width: 100%; height: min(88vh, 840px); border: 0; display: 
   .pill { font-size: 11.5px; padding: 3px 9px; }
 
   article section { padding: 14px 12px; margin-bottom: 12px; border-radius: 10px; }
+  #lbl > .lbl-step { padding: 16px 0 0; margin: 16px 0 0; }
   article h2 { font-size: 18px; margin-bottom: 10px; }
   article h3 { font-size: 16px; margin: 14px 0 6px; }
   .small { font-size: 13.5px; }
