@@ -496,6 +496,8 @@ let solverPauseTimer = null;
 let solverStopAtCursor = null;
 let solverCustomHighlightMask = null;
 let solverCustomHighlightIndexes = [];
+let solverAutoScrollStage = null;
+let solverStageScrollPosition = null;
  const solverPivotEl = document.getElementById('solver3d-pivot');
 const solverSceneEl = document.getElementById('solver3d-scene');
 const solverNetEl = document.getElementById('solver-paint-net');
@@ -504,6 +506,21 @@ const solverErrEl = document.getElementById('solver-error-msg');
 const solverTraceEl = document.getElementById('solver-step-trace');
 const solverStatusEl = document.getElementById('solver-status-pill');
 const solverPlayBtn = document.getElementById('solver-play-btn');
+function restoreSolverStageScroll() {
+  if (solverStageScrollPosition === null) return;
+  solverStagesEl.scrollTop = solverStageScrollPosition;
+  solverStageScrollPosition = null;
+  solverAutoScrollStage = null;
+}
+function focusSolverStage(stageCard) {
+  if (!stageCard || solverAutoScrollStage === stageCard) return;
+  restoreSolverStageScroll();
+  solverStageScrollPosition = solverStagesEl.scrollTop;
+  solverAutoScrollStage = stageCard;
+  const stageTop = solverStagesEl.scrollTop +
+    stageCard.getBoundingClientRect().top - solverStagesEl.getBoundingClientRect().top;
+  solverStagesEl.scrollTo({ top: stageTop, behavior: 'smooth' });
+}
  function renderSolverPaintNet() {
   const faces = [
     { cls: 'face-u', offset: 0, label: 'U' }, { cls: 'face-l', offset: 36, label: 'L' },
@@ -539,6 +556,7 @@ const solverPlayBtn = document.getElementById('solver-play-btn');
   solverNetEl.appendChild(net);
 }
  function clearSolverPlan() {
+  stopSolverPlayback(true);
   solverStages = [];
   solverFlatMoves = [];
   solverCursor = 0;
@@ -554,7 +572,7 @@ const solverPlayBtn = document.getElementById('solver-play-btn');
    return solverCurrentState.map((color, idx) => solverCustomHighlightMask[idx] === 'h' ? color : 'n');
  }
  function renderCustomSolverPlan(initialState, title, moves, highlightIndexes) {
-   stopSolverPlayback();
+   stopSolverPlayback(true);
    solverInitialState = [...initialState];
    solverCurrentState = [...initialState];
    solverCustomHighlightIndexes = [...highlightIndexes];
@@ -589,7 +607,8 @@ const solverPlayBtn = document.getElementById('solver-play-btn');
    solverErrEl.style.display = 'none';
    solverStatusEl.textContent = `Bước 0 / ${moves.length}`;
  }
- function stopSolverPlayback() {
+ function stopSolverPlayback(restoreStagePosition = false) {
+  if (restoreStagePosition) restoreSolverStageScroll();
   solverPlaying = false;
   solverStopAtCursor = null;
   if (solverPauseTimer) {
@@ -618,7 +637,6 @@ const solverPlayBtn = document.getElementById('solver-play-btn');
   if (solverCursor < solverFlatMoves.length) {
     const cur = solverFlatMoves[solverCursor];
     cur.stageCard.classList.add('active-stage');
-    cur.chipEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }
   solverStatusEl.textContent = solverCursor >= solverFlatMoves.length
     ? 'Khối đã giải xong!'
@@ -666,24 +684,26 @@ const solverPlayBtn = document.getElementById('solver-play-btn');
 }
  function stepForwardSolver() {
   if (solverBusy || solverCursor >= solverFlatMoves.length) {
-    stopSolverPlayback();
+    stopSolverPlayback(true);
     return;
   }
   const item = solverFlatMoves[solverCursor];
+  focusSolverStage(item.stageCard);
   const note = STAGE_NOTES[item.stageId];
   const hintLine = note ? `<br/><span style="color:#cbd5e1; font-size:12.5px;">💡 ${note.idea}</span>` : '';
   solverTraceEl.innerHTML = `<strong>${item.stageTitle}:</strong> Đang xoay <code>${item.move}</code> (bước ${solverCursor + 1}/${solverFlatMoves.length})${hintLine}`;
   animateSolverMove(item.move, false, () => {
     solverCursor++;
+    const nextItem = solverFlatMoves[solverCursor];
+    if (!nextItem || nextItem.stageId !== item.stageId) restoreSolverStageScroll();
     updateSolverHighlights();
     if (solverStopAtCursor !== null && solverCursor >= solverStopAtCursor) {
-      stopSolverPlayback();
+      stopSolverPlayback(true);
       solverTraceEl.innerHTML = `<strong>✓ Đã phát lại xong giai đoạn:</strong> ${item.stageTitle}.`;
     } else if (solverCursor >= solverFlatMoves.length) {
-      stopSolverPlayback();
+      stopSolverPlayback(true);
       solverTraceEl.innerHTML = '<strong>Hoàn tất!</strong> Khối Rubik đã được giải xong hoàn toàn.';
     } else if (solverPlaying) {
-      const nextItem = solverFlatMoves[solverCursor];
       if (nextItem.stageId !== item.stageId) {
         solverTraceEl.innerHTML = `<strong>✓ Hoàn thành ${item.stageTitle}!</strong> Dừng <strong>3 giây</strong> để quan sát trước khi chuyển sang <em>${nextItem.stageTitle}</em>...`;
         solverPauseTimer = setTimeout(() => {
@@ -701,6 +721,7 @@ const solverPlayBtn = document.getElementById('solver-play-btn');
   stopSolverPlayback();
   solverCursor--;
   const item = solverFlatMoves[solverCursor];
+  focusSolverStage(item.stageCard);
   solverTraceEl.innerHTML = `<strong>Lùi bước (${item.stageTitle}):</strong> Hoàn tác nước <code>${item.move}</code>`;
   animateSolverMove(item.move, true, () => {
     updateSolverHighlights();
@@ -730,7 +751,7 @@ document.getElementById('solver-apply-scramble')?.addEventListener('click', () =
     solverErrEl.style.display = 'block';
     return;
   }
-  stopSolverPlayback();
+  stopSolverPlayback(true);
   solverInitialState = runMoveList([...SOLVED], tokens);
   solverCurrentState = [...solverInitialState];
   clearSolverPlan();
@@ -750,7 +771,7 @@ document.getElementById('solver-apply-scramble')?.addEventListener('click', () =
   document.getElementById('solver-apply-scramble').click();
 });
  document.getElementById('solver-reset-solved')?.addEventListener('click', () => {
-  stopSolverPlayback();
+  stopSolverPlayback(true);
   document.getElementById('solver-scramble-input').value = '';
   solverInitialState = [...SOLVED];
   solverCurrentState = [...SOLVED];
@@ -781,7 +802,7 @@ document.getElementById('solver-apply-scramble')?.addEventListener('click', () =
 });
  // Solve button
 document.getElementById('solver-solve-btn')?.addEventListener('click', () => {
-  stopSolverPlayback();
+  stopSolverPlayback(true);
   const method = document.getElementById('solver-method-select')?.value || 'lbl';
   const err = validateCubeState(solverInitialState);
   if (err) {
@@ -940,7 +961,7 @@ solverPlayBtn?.addEventListener('click', () => {
   stepBackwardSolver();
 });
  document.getElementById('solver-to-start')?.addEventListener('click', () => {
-  stopSolverPlayback();
+  stopSolverPlayback(true);
   solverCursor = 0;
   solverCurrentState = [...solverInitialState];
   if (solverCustomHighlightMask) {
@@ -998,7 +1019,7 @@ document.querySelectorAll('.mode-btn[data-sim-mode]').forEach(btn => {
       if (freeEl) freeEl.style.display = 'none';
       if (solveEl) solveEl.style.display = 'block';
     } else {
-      stopSolverPlayback();
+      stopSolverPlayback(true);
       if (solveEl) solveEl.style.display = 'none';
       if (freeEl) freeEl.style.display = 'block';
     }
@@ -1011,9 +1032,16 @@ document.getElementById('solver-apply-scramble')?.click();
   const params = new URLSearchParams(window.location.search);
   const isEmbed = params.get('embed') === '1';
   const isDemo = params.get('demo') === '1';
+  const isFreeOnly = params.get('freeOnly') === '1';
   if (isEmbed) {
     document.body.classList.add('embed-mode');
     document.querySelectorAll('[data-standalone-only]').forEach(el => { el.hidden = true; });
+  }
+  if (isFreeOnly) {
+    const modeSwitch = document.querySelector('.mode-switch');
+    const solveEl = document.getElementById('sim-mode-solve');
+    if (modeSwitch) modeSwitch.style.display = 'none';
+    if (solveEl) solveEl.style.display = 'none';
   }
   if (isDemo) {
     document.body.classList.add('demo-mode');
@@ -1027,7 +1055,7 @@ document.getElementById('solver-apply-scramble')?.click();
     methodSel.dispatchEvent(new Event('change'));
   }
    const scramble = params.get('scramble') || params.get('setup');
-  const mode = params.get('mode') || (scramble ? 'solve' : 'free');
+  const mode = isFreeOnly ? 'free' : (params.get('mode') || (scramble ? 'solve' : 'free'));
   const modeBtn = document.querySelector('.mode-btn[data-sim-mode="' + mode + '"]');
   if (modeBtn) modeBtn.click();
    const customPreset = params.get('preset');
@@ -1217,7 +1245,9 @@ document.getElementById('solver-apply-scramble')?.click();
   if (isEmbed && window.parent && window.parent !== window) {
     const postHeight = () => {
       const sec = document.getElementById('mo-phong');
-      const h = sec ? Math.ceil(sec.getBoundingClientRect().height + 8) : document.documentElement.scrollHeight;
+      const h = sec
+        ? Math.ceil(sec.getBoundingClientRect().bottom + window.scrollY + 8)
+        : document.documentElement.scrollHeight;
       window.parent.postMessage({ type: 'rubik-sim3d-height', height: h }, '*');
     };
     if (typeof ResizeObserver !== 'undefined') {

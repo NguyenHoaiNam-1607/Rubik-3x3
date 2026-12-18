@@ -138,18 +138,17 @@
     <!-- SECTION 2 -->
     <section id="mo-phong">
       <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
-        <h2 style="margin:0;">2. Mô phỏng tương tác 3D &amp; Giải khối mẫu</h2>
+        <h2 style="margin:0;">2. Tập luyện: Tự xoay &amp; Quan sát 3D</h2>
         <a href="./sim3d/rubik_3d_simulator_solver.html" target="_blank" rel="noopener"
           style="font-size:13.5px;font-weight:700;text-decoration:none;background:var(--accent-soft);border:1px solid #bfdbfe;padding:6px 12px;border-radius:8px;color:var(--accent);">
-          Mở mô phỏng 3D toàn màn hình ↗
+          Mở trang tập luyện 3D toàn màn hình ↗
         </a>
       </div>
       <p class="section-lead" style="margin-top:8px;">
-        Chuyển đổi qua lại giữa chế độ <strong>Tự xoay quan sát chuyển động</strong> và chế độ <strong>Nhập khối mẫu
-          &amp; Giải tự động 3D</strong> theo 4 phương pháp (LBL, CFOP, Keyhole, Corners-First).
+        Tự xoay các mặt Rubik trên mô hình 3D và quan sát trạng thái tương ứng trên bản trải 2D.
       </p>
-      <iframe id="sim3d-embed-iframe" src="./sim3d/rubik_3d_simulator_solver.html?embed=1"
-        title="Mô phỏng tương tác 3D &amp; Giải Rubik 3x3" scrolling="no"
+      <iframe id="sim3d-embed-iframe" src="./sim3d/rubik_3d_simulator_solver.html?embed=1&amp;freeOnly=1"
+        title="Tập luyện tự xoay và quan sát Rubik 3D" scrolling="auto"
         style="width:100%;height:620px;border:0;display:block;background:transparent;overflow:hidden;"></iframe>
     </section>
 
@@ -1055,9 +1054,10 @@
       });
     });
     window.addEventListener('message', e => {
-      if (e.data && e.data.type === 'rubik-sim3d-height' && typeof e.data.height === 'number') {
-        const fr = document.getElementById('sim3d-embed-iframe');
-        if (fr) fr.style.height = Math.max(420, e.data.height) + 'px';
+      const fr = document.getElementById('sim3d-embed-iframe');
+      if (fr && e.source === fr.contentWindow && e.data?.type === 'rubik-sim3d-height' &&
+        Number.isFinite(e.data.height)) {
+        fr.style.height = Math.max(420, e.data.height) + 'px';
       }
     });
   </script>

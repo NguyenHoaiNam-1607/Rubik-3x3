@@ -863,7 +863,8 @@ footer {
 
 body.embed-mode {
   background: transparent;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
 }
 
 body.embed-mode header,
@@ -1321,6 +1322,10 @@ body.sidebar-mobile-open .sidebar-backdrop {
     padding: 8px 6px 82px;
   }
 
+  body:not(.embed-mode) main.simulator-main {
+    padding-bottom: 104px !important;
+  }
+
   section {
     padding: 14px 12px;
     margin-bottom: 12px;
@@ -1393,14 +1398,39 @@ body.sidebar-mobile-open .sidebar-backdrop {
     height: 240px;
   }
 
+  .sim-stage-grid {
+    gap: 16px;
+  }
+
+  .sim-stage-grid .cube-net,
+  .solver-grid .cube-net {
+    grid-template-columns: repeat(4, 54px);
+    grid-template-rows: repeat(3, 54px);
+    gap: 5px;
+  }
+
   .sim-stage-grid .net-wrap,
-  #solver-paint-net,
-  .palette-row {
-    display: none !important;
+  .solver-grid > div:nth-child(2) {
+    width: 100%;
+    align-items: center !important;
+  }
+
+  .solver-grid > div:nth-child(2) {
+    overflow-x: auto;
   }
 
   .solver-stages {
     max-height: 50vh;
+    overflow-y: auto;
+    padding-right: 4px;
+    overscroll-behavior: contain;
+  }
+
+  body.demo-mode .solver-stages {
+    max-height: 50vh;
+    overflow-y: auto;
+    padding-right: 4px;
+    overscroll-behavior: contain;
   }
 
   .move-btn,

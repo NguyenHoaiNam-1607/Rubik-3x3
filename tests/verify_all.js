@@ -68,9 +68,17 @@ const currHtml = fs.readFileSync(path.join(base, 'curriculum.html'), 'utf8');
 const simulatorSection = guideHtml.indexOf('<section id="mo-phong">');
 const principleSection = guideHtml.indexOf('<section id="nguyen-ly">');
 if (simulatorSection < 0 || principleSection < 0 || simulatorSection >= principleSection ||
-  !guideHtml.includes('2. Mô phỏng tương tác 3D &amp; Giải khối mẫu') ||
+  !guideHtml.includes('2. Tập luyện: Tự xoay &amp; Quan sát 3D') ||
+  !guideHtml.includes('rubik_3d_simulator_solver.html?embed=1&amp;freeOnly=1') ||
+  !guideHtml.includes('Tự xoay các mặt Rubik trên mô hình 3D') ||
   !guideHtml.includes('3. Nguyên lý cốt lõi: Vùng giao nhau')) {
-  throw new Error('Guide sections must show the simulator before the core principles section');
+  throw new Error('Guide must show the free-rotation simulator before the core principles section');
+}
+const indexHtml = fs.readFileSync(path.join(base, 'index.html'), 'utf8');
+if (!indexHtml.includes('<h3>Tập luyện</h3>') ||
+  !indexHtml.includes('Tự xoay 6 mặt trên mô hình 3D') ||
+  indexHtml.includes('Giải khối mẫu đa phương pháp')) {
+  throw new Error('Home page training card must describe free rotation and observation');
 }
 if (!fs.readFileSync(path.join(base, 'css/common.css'), 'utf8')
   .includes('radial-gradient(circle at 50% 42%, #cbd5e1 0%, #e2e8f0 74%)')) {
@@ -281,10 +289,96 @@ const customMoveSet = new Set([...ALL18_MOVES, 'M', "M'", 'M2']);
 const { MOVE_DEF, MOVE_DEF_EXT, getLayerCubies } =
   vm.runInContext('({ MOVE_DEF, MOVE_DEF_EXT, getLayerCubies })', simSb);
 const simulatorHtml = fs.readFileSync(path.join(base, 'sim3d/rubik_3d_simulator_solver.html'), 'utf8');
+const simulatorApp = fs.readFileSync(path.join(base, 'js/ui/sim3d_app.js'), 'utf8');
 if ((simulatorHtml.match(/data-standalone-only/g) || []).length !== 2 ||
-  !fs.readFileSync(path.join(base, 'js/ui/sim3d_app.js'), 'utf8')
-    .includes("querySelectorAll('[data-standalone-only]')")) {
+  !simulatorApp.includes("querySelectorAll('[data-standalone-only]')")) {
   throw new Error('Standalone-only formula libraries must be hidden when the simulator is embedded');
+}
+if (!simulatorApp.includes("params.get('freeOnly') === '1'") ||
+  !simulatorApp.includes("const mode = isFreeOnly ? 'free'")) {
+  throw new Error('Free-only embeds must hide the solver mode and initialize free rotation');
+}
+const freeOnlyModeSwitch = dummyEl();
+const freeOnlyPanels = { free: dummyEl(), solve: dummyEl() };
+const makeModeButton = mode => {
+  const button = dummyEl();
+  const listeners = {};
+  button.dataset.simMode = mode;
+  button.addEventListener = (event, listener) => { listeners[event] = listener; };
+  button.click = () => listeners.click?.();
+  return button;
+};
+const freeModeButton = makeModeButton('free');
+const solveModeButton = makeModeButton('solve');
+const freeOnlySb = {
+  document: {
+    getElementById: id => id === 'sim-mode-free' ? freeOnlyPanels.free :
+      id === 'sim-mode-solve' ? freeOnlyPanels.solve : dummyEl(),
+    querySelectorAll: selector => selector === '.mode-btn[data-sim-mode]'
+      ? [freeModeButton, solveModeButton] : [],
+    querySelector: selector => selector === '.mode-switch' ? freeOnlyModeSwitch :
+      selector.includes('data-sim-mode="free"') ? freeModeButton :
+        selector.includes('data-sim-mode="solve"') ? solveModeButton : dummyEl(),
+    createElement: () => dummyEl(),
+    body: { classList: { add: () => {} } }
+  },
+  window: { location: { search: '?embed=1&freeOnly=1' } },
+  Event: class {},
+  URLSearchParams,
+  DOMMatrix: class {
+    rotate() { return this; }
+    multiply() { return this; }
+    toString() { return ''; }
+  },
+  requestAnimationFrame: () => 0, cancelAnimationFrame: () => 0, setTimeout, clearTimeout, console
+};
+vm.createContext(freeOnlySb);
+for (const rel of ['js/core/cube_engine.js', 'js/core/alg_data.js', 'js/solvers/solver_methods.js', 'js/solvers/solver_notes.js', 'js/ui/sim3d_app.js']) {
+  vm.runInContext(fs.readFileSync(path.join(base, rel), 'utf8'), freeOnlySb);
+}
+if (freeOnlyModeSwitch.style.display !== 'none' ||
+  freeOnlyPanels.solve.style.display !== 'none' ||
+  freeOnlyPanels.free.style.display !== 'block') {
+  throw new Error('Free-only embedded mode must display only the free-rotation simulator');
+}
+const stageScrollContainer = vm.runInContext('solverStagesEl', simSb);
+const originalStageScroll = { x: 12, y: 640, listTop: 180 };
+simSb.window.scrollX = originalStageScroll.x;
+simSb.window.scrollY = originalStageScroll.y;
+stageScrollContainer.scrollTop = originalStageScroll.listTop;
+const stageScrollTargets = [];
+stageScrollContainer.getBoundingClientRect = () => ({ top: 200 });
+stageScrollContainer.scrollTo = options => {
+  stageScrollTargets.push(options);
+  stageScrollContainer.scrollTop = options.top;
+};
+let moveChipScrolls = 0;
+const makeScrollStage = top => ({
+  classList: { add: () => {}, remove: () => {} },
+  getBoundingClientRect: () => ({ top })
+});
+const firstScrollStage = makeScrollStage(400);
+const secondScrollStage = makeScrollStage(600);
+simSb.firstScrollStage = firstScrollStage;
+simSb.secondScrollStage = secondScrollStage;
+simSb.scrollTestMove = {
+  move: 'R', stageTitle: 'Stage', stageId: 'test',
+  chipEl: { classList: { add: () => {}, remove: () => {} }, scrollIntoView: () => { moveChipScrolls++; } },
+  stageCard: firstScrollStage
+};
+vm.runInContext(
+  'solverFlatMoves = [scrollTestMove]; solverCursor = 0; updateSolverHighlights(); ' +
+  'focusSolverStage(firstScrollStage); focusSolverStage(firstScrollStage); focusSolverStage(secondScrollStage); ' +
+  'restoreSolverStageScroll();',
+  simSb
+);
+if (stageScrollTargets.length !== 2 ||
+  stageScrollTargets[0].top !== 380 || stageScrollTargets[0].behavior !== 'smooth' ||
+  stageScrollTargets[1].top !== 580 || stageScrollTargets[1].behavior !== 'smooth' ||
+  moveChipScrolls !== 0 ||
+  simSb.window.scrollX !== originalStageScroll.x || simSb.window.scrollY !== originalStageScroll.y ||
+  stageScrollContainer.scrollTop !== originalStageScroll.listTop) {
+  throw new Error('Playback must scroll only the stage list and restore its original position');
 }
 const guideStepDemos = [
   ['guide-step-1', 'F2'],
