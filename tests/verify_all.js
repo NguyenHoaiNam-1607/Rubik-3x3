@@ -212,7 +212,8 @@ const dummyEl = () => ({
   addEventListener: () => {}, querySelectorAll: () => [], querySelector: () => dummyEl(),
   appendChild: () => {}, append: () => {}, setAttribute: () => {},
   classList: { add: () => {}, remove: () => {}, toggle: () => {} },
-  style: {}, innerHTML: '', textContent: '', value: '', dataset: {}, click: () => {}, dispatchEvent: () => {}
+  style: {}, innerHTML: '', textContent: '', value: '', dataset: {}, click: () => {}, dispatchEvent: () => {},
+  scrollIntoView: () => {}
 });
 const simSb = {
   document: {
@@ -232,6 +233,40 @@ const simSb = {
 vm.createContext(simSb);
 for (const rel of ['js/core/cube_engine.js', 'js/core/alg_data.js', 'js/solvers/solver_methods.js', 'js/solvers/solver_notes.js', 'js/ui/sim3d_app.js']) {
   vm.runInContext(fs.readFileSync(path.join(base, rel), 'utf8'), simSb);
+}
+const loadDemoPresetState = (preset, moves) => {
+  const demoSb = {
+    document: {
+      getElementById: () => dummyEl(), querySelectorAll: () => [], querySelector: () => dummyEl(),
+      createElement: () => dummyEl(), body: { classList: { add: () => {} } }
+    },
+    window: { location: { search: `?preset=${encodeURIComponent(preset)}&moves=${encodeURIComponent(moves)}` } },
+    Event: class {},
+    URLSearchParams,
+    DOMMatrix: class {
+      rotate() { return this; }
+      multiply() { return this; }
+      toString() { return ''; }
+    },
+    requestAnimationFrame: () => 0, cancelAnimationFrame: () => {}, setTimeout, clearTimeout, console
+  };
+  vm.createContext(demoSb);
+  for (const rel of ['js/core/cube_engine.js', 'js/core/alg_data.js', 'js/solvers/solver_methods.js', 'js/solvers/solver_notes.js', 'js/ui/sim3d_app.js']) {
+    vm.runInContext(fs.readFileSync(path.join(base, rel), 'utf8'), demoSb);
+  }
+  return vm.runInContext('[...solverInitialState]', demoSb);
+};
+const middleRightState = loadDemoPresetState('curr-middle-right', "U R U' R' U' F' U F");
+if (middleRightState[7] !== 'b' || middleRightState[13] !== 'b' || middleRightState[22] !== 'r') {
+  throw new Error('Middle-layer right demo must keep the blue edge aligned to the R face');
+}
+for (const preset of ['curr-middle-left', 'guide-step-3-left']) {
+  const state = loadDemoPresetState(preset, "U' L' U L U F U' F'");
+  if (state[7] !== 'g' || state[19] !== 'r' || state[22] !== 'r' ||
+    !state.slice(9, 18).every(color => color === 'n') ||
+    state[40] !== 'g' || ![42, 43, 44].every(index => state[index] === 'g')) {
+    throw new Error(`${preset} must show green stickers on L, red on F, and no blue stickers on R`);
+  }
 }
 if (simSb.parseHighlightIndexes('').length !== 0) {
   throw new Error('Empty demo highlights must fall back to the preset colors');

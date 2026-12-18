@@ -132,6 +132,7 @@ article h4 { margin: 12px 0 6px; color: #1e293b; }
 details { border: 1px solid var(--border); border-radius: 10px; padding: 12px 15px; margin: 10px 0; background: var(--surface-alt); }
 summary { cursor: pointer; font-weight: 700; color: #0f172a; }
 
+.checklist { align-items: stretch; text-align: left; }
 .checklist label { display: flex; gap: 10px; align-items: flex-start; padding: 7px 0; color: var(--text); }
 .checklist input { margin-top: 5px; accent-color: var(--accent); }
 

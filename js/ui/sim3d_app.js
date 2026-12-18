@@ -1113,8 +1113,10 @@ document.getElementById('solver-apply-scramble')?.click();
         } else if (customPreset === 'curr-middle-left') {
           setFaces(
             ['n','n','n','n','y','n','n','g','n'],
-            ['n','n','n','n','b','n','b','b','b'],
-            ['n','r','n','n','r','n','r','r','r']
+            ['n','n','n','n','n','n','n','n','n'],
+            ['n','r','n','n','r','n','r','r','r'],
+            ['n','n','n','n','n','n','n','n','n'],
+            ['n','n','n','n','g','n','g','g','g']
           );
         } else if (customPreset === 'curr-oll-dot') {
           customState = makeOllEdgeState([]);
@@ -1178,8 +1180,10 @@ document.getElementById('solver-apply-scramble')?.click();
       } else if (customPreset === 'guide-step-3-left') {
         setFaces(
           ['n','n','n','n','y','n','n','g','n'],
-          ['n','n','n','n','b','b','b','b','b'],
-          ['n','r','n','n','r','n','r','r','r']
+          ['n','n','n','n','n','n','n','n','n'],
+          ['n','r','n','n','r','n','r','r','r'],
+          ['n','n','n','n','n','n','n','n','n'],
+          ['n','n','n','n','g','n','g','g','g']
         );
       } else if (
         customPreset === 'guide-step-4a' ||
