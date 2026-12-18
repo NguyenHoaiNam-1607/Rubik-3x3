@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rubik 3×3 Studio — Tài liệu, Hướng dẫn &amp; Mô phỏng 3D</title>
+  <link rel="stylesheet" href="./css/common.css" />
+</head>
+<body>
+  <header>
+    <div class="container">
+      <div class="badge">Rubik 3×3 • Bộ tài liệu &amp; Công cụ tương tác Offline</div>
+      <h1>Rubik 3×3 Studio</h1>
+      <p>Lộ trình học theo thứ tự: <strong>1. Tài liệu → 2. Hướng dẫn → 3. Mô phỏng 3D</strong>.</p>
+    </div>
+  </header>
+
+  <div class="nav-dock">
+    <div class="nav-dock-inner">
+      <div class="nav-pill">
+        <button type="button" class="icon-btn" id="toggle-sidebar-btn" title="Ẩn / Hiện menu" aria-label="Ẩn / Hiện menu">✕</button>
+        <span class="nav-sep"></span>
+        <button type="button" class="icon-btn" id="idx-prev-btn" title="Trước (Prev)" aria-label="Trước">◀</button>
+        <button type="button" class="icon-btn" id="idx-back-btn" title="Đầu trang (Home)" aria-label="Trang chủ">⌂</button>
+        <button type="button" class="icon-btn" id="idx-next-btn" title="Tiếp (Next)" aria-label="Tiếp">▶</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+  <div class="app-shell">
+    <nav class="side-nav" id="app-sidebar" aria-label="Menu điều hướng">
+      <div class="side-nav-title">Danh mục</div>
+      <a href="#card-tailieu">1. Tài liệu (Giáo trình)</a>
+      <a href="#card-huongdan">2. Hướng dẫn trực quan</a>
+      <a href="#card-3d">3. Mô phỏng &amp; Giải 3D</a>
+    </nav>
+
+    <main class="app-content">
+      <div class="vertical-stack" id="portal-stack">
+        <section class="portal-card selected" id="card-tailieu" data-href="./curriculum.html">
+          <div class="portal-card-head">
+            <span class="formula-pill">1. Tài liệu</span>
+            <a href="./curriculum.html" class="pager-btn primary">Mở Tài liệu →</a>
+          </div>
+          <h3>Giáo trình Rubik 3×3 từ Beginner đến Speedcubing</h3>
+          <p>Hệ thống 15 chương bài bản: cấu tạo khối, ký hiệu xoay, LBL, CFOP (2-Look OLL/PLL), Roux, ZZ, Petrus, lộ trình 8 tuần, checklist lưu tiến độ và 16 ví dụ bấm xem Demo 3D dạng popup.</p>
+        </section>
+
+        <section class="portal-card" id="card-huongdan" data-href="./guide.html">
+          <div class="portal-card-head">
+            <span class="formula-pill">2. Hướng dẫn</span>
+            <a href="./guide.html" class="pager-btn primary">Mở Hướng dẫn →</a>
+          </div>
+          <h3>Hướng dẫn giải Rubik 3×3 theo Nguyên lý &amp; Suy luận (SVG)</h3>
+          <p>Giải thích trực quan cơ chế vùng giao nhau, bản vẽ 3D isometric cho từng bước, bảng tự kiểm tra 7 giai đoạn và 3 nguyên tắc vàng giúp giải không cần học vẹt.</p>
+        </section>
+
+        <section class="portal-card" id="card-3d" data-href="./sim3d/rubik_3d_simulator_solver.html">
+          <div class="portal-card-head">
+            <span class="formula-pill">3. Mô phỏng 3D</span>
+            <a href="./sim3d/rubik_3d_simulator_solver.html" class="pager-btn primary">Mở Mô phỏng 3D →</a>
+          </div>
+          <h3>Mô phỏng tương tác 3D &amp; Giải khối mẫu đa phương pháp</h3>
+          <p>Tự xoay 6 mặt mượt mà trên mô hình 3D đối chiếu bản trải 2D, hoặc nhập scramble / tô màu để xem lời giải từng bước theo LBL, CFOP, Keyhole, Corners-First.</p>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <footer>
+    Rubik 3×3 Studio • Tự chứa hoàn toàn (chạy trực tiếp trên trình duyệt không cần server hay internet).
+  </footer>
+
+  <script src="./js/ui/sidebar_nav.js"></script>
+  <script>
+    (function () {
+      const cards = Array.from(document.querySelectorAll('#portal-stack .portal-card'));
+      let idx = 0;
+
+      function selectStep(nextIdx, shouldScroll) {
+        idx = (nextIdx + cards.length) % cards.length;
+        cards.forEach((c, i) => c.classList.toggle('selected', i === idx));
+        if (shouldScroll && cards[idx]) cards[idx].scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+
+      cards.forEach((c, i) => c.addEventListener('click', e => {
+        if (e.target.closest('a')) return;
+        selectStep(i, false);
+      }));
+      document.getElementById('idx-prev-btn')?.addEventListener('click', () => selectStep(idx - 1, true));
+      document.getElementById('idx-next-btn')?.addEventListener('click', () => selectStep(idx + 1, true));
+      document.getElementById('idx-back-btn')?.addEventListener('click', () => {
+        selectStep(0, false);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    })();
+  </script>
+</body>
+</html>

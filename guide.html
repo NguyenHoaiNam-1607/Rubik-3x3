@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bộ Tài Liệu Minh Họa Giải Rubik 3x3 Theo Nguyên Lý & Suy Luận (Có SVG)</title>
+  <link rel="stylesheet" href="./css/common.css" />
+</head>
+
+<body>
+  <header>
+    <div class="container">
+      <div class="badge">Tài Liệu Minh Họa SVG Trực Quan • Rubik 3x3</div>
+      <h1>Giải Rubik Theo Nguyên Lý &amp; Suy Luận Chuyển Động</h1>
+      <p>
+        Tất cả sơ đồ cấu tạo 3 mảnh, cơ chế giao hoán tử vùng giao nhau, và 4 giai đoạn giải Rubik 3x3 đều được vẽ bằng
+        vector SVG sắc nét kèm bộ mô phỏng xoay tương tác.
+      </p>
+    </div>
+  </header>
+
+  <div class="nav-dock">
+    <div class="nav-dock-inner">
+      <div class="nav-pill">
+        <button type="button" class="icon-btn" id="toggle-sidebar-btn" title="Ẩn / Hiện menu" aria-label="Ẩn / Hiện menu">✕</button>
+        <span class="nav-sep"></span>
+        <a class="icon-btn" href="./curriculum.html" title="Trước: Tài liệu (Prev)" aria-label="Trước">◀</a>
+        <a class="icon-btn" href="./index.html" title="Trang chủ (Home)" aria-label="Trang chủ">⌂</a>
+        <a class="icon-btn" href="./sim3d/rubik_3d_simulator_solver.html" title="Tiếp: Mô phỏng 3D (Next)" aria-label="Tiếp">▶</a>
+      </div>
+    </div>
+  </div>
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+  <div class="app-shell">
+    <nav class="side-nav" id="app-sidebar" aria-label="Mục lục hướng dẫn">
+      <div class="side-nav-title">Mục lục hướng dẫn</div>
+      <a href="#co-che">1. Cấu trúc &amp; Ký hiệu</a>
+      <a href="#mo-phong">2. Mô phỏng &amp; Giải khối 3D</a>
+      <a href="#nguyen-ly">3. Nguyên lý vùng giao nhau</a>
+      <a href="#cac-buoc">4. Hình SVG 4 giai đoạn giải</a>
+      <a href="#tong-ket">5. Bảng tự kiểm tra</a>
+    </nav>
+
+    <main class="app-content">
+    <!-- SECTION 1 -->
+    <section id="co-che">
+      <h2>1. Cấu tạo bên trong khối Rubik 3x3 (Minh họa SVG)</h2>
+      <p class="section-lead">
+        Bạn không xoay từng "ô màu" đơn lẻ — bạn đang xoay các <strong>mảnh cơ học</strong> quanh <strong>6 tâm cố
+          định</strong> gắn trên lõi trục 3D.
+      </p>
+
+      <div class="grid-3">
+        <!-- Center SVG -->
+        <div class="card">
+          <div class="svg-wrap" id="svg-sec1-center"></div>
+          <h4>6 Mảnh Tâm (1 màu)</h4>
+          <p>Gắn chặt vào lõi trục chữ thập. <strong>Không bao giờ đổi chỗ</strong>, quy định màu hoàn thiện của mỗi
+            mặt.</p>
+        </div>
+
+        <!-- Edge SVG -->
+        <div class="card">
+          <div class="svg-wrap" id="svg-sec1-edge"></div>
+          <h4>12 Mảnh Cạnh (2 màu)</h4>
+          <p>Nằm giữa 2 tâm. Chỉ di chuyển được sang các khe cạnh khác. Bộ 2 màu chỉ ra chính xác "nhà" của nó.</p>
+        </div>
+
+        <!-- Corner SVG -->
+        <div class="card">
+          <div class="svg-wrap" id="svg-sec1-corner"></div>
+          <h4>8 Mảnh Góc (3 màu)</h4>
+          <p>Nằm ở giao điểm của 3 mặt. Giao điểm của 3 tâm trùng màu chính là vị trí góc duy nhất của viên góc này.</p>
+        </div>
+      </div>
+
+      <div class="callout">
+        <strong>Quy tắc bất biến:</strong> Góc không bao giờ biến thành cạnh, cạnh không bao giờ biến thành góc. Khi
+        xoay một mặt (ví dụ <code>R</code>), chỉ 4 cạnh và 4 góc trên mặt đó di chuyển; tâm đứng yên và mặt đối diện
+        (<code>L</code>) hoàn toàn không bị đụng tới.
+      </div>
+
+      <!-- Notation SVG Diagram -->
+      <div class="diagram-box" style="margin-top:20px;">
+        <div class="diagram-header">
+          <div class="diagram-title">Quy ước ký hiệu xoay chuẩn (U, D, R, L, F, B)</div>
+          <span class="formula-pill">Mũi tên xanh = 90° CW • Mũi tên đứt = 90° CCW (') • Số 2 = 180°</span>
+        </div>
+        <p style="font-size:14px; margin:0 0 14px; color:#334155;">
+          Quy tắc vàng: <strong>Hãy tưởng tượng bạn đang nhìn thẳng trực diện vào mặt cần xoay</strong>. Chữ cái đứng
+          một mình (<code>U</code>, <code>R</code>, <code>F</code>…) là xoay <strong>90° cùng chiều kim đồng
+            hồ</strong>; thêm dấu phẩy (<code>U'</code>, <code>R'</code>…) là xoay <strong>90° ngược chiều</strong>;
+          thêm số <code>2</code> (<code>F2</code>, <code>U2</code>…) là xoay <strong>180°</strong>.
+        </p>
+        <div class="grid-3">
+          <div class="card">
+            <div class="svg-wrap" id="svg-not-u"></div>
+            <h4><code>U</code> / <code>U'</code> (Mặt Trên - Up)</h4>
+            <p>Nhìn từ trên xuống: <code>U</code> xoay từ Trái → Sau → Phải (cùng chiều KĐH); <code>U'</code> xoay ngược
+              lại.</p>
+          </div>
+          <div class="card">
+            <div class="svg-wrap" id="svg-not-d"></div>
+            <h4><code>D</code> / <code>D'</code> (Mặt Đáy - Down)</h4>
+            <p>Nhìn từ dưới lên: <code>D</code> đẩy hàng đáy từ Trước sang Phải; <code>D'</code> đẩy từ Phải về Trước.
+            </p>
+          </div>
+          <div class="card">
+            <div class="svg-wrap" id="svg-not-r"></div>
+            <h4><code>R</code> / <code>R'</code> (Mặt Phải - Right)</h4>
+            <p>Nhìn từ bên phải: <code>R</code> đẩy cạnh trước đi <strong>lên</strong> ra sau; <code>R'</code> kéo xuống
+              về trước.</p>
+          </div>
+          <div class="card">
+            <div class="svg-wrap" id="svg-not-l"></div>
+            <h4><code>L</code> / <code>L'</code> (Mặt Trái - Left)</h4>
+            <p>Nhìn từ bên trái (ngược với <code>R</code>): <code>L</code> kéo cột trái đi <strong>xuống</strong>;
+              <code>L'</code> đẩy đi lên.</p>
+          </div>
+          <div class="card">
+            <div class="svg-wrap" id="svg-not-f"></div>
+            <h4><code>F</code> / <code>F'</code> (Mặt Trước - Front)</h4>
+            <p>Nhìn thẳng mặt trước: <code>F</code> xoay từ Trên → Phải → Đáy; <code>F'</code> xoay từ Phải → Đáy →
+              Trái.</p>
+          </div>
+          <div class="card">
+            <div class="svg-wrap" id="svg-not-b"></div>
+            <h4><code>B</code> / <code>B'</code> (Mặt Sau - Back)</h4>
+            <p>Nhìn từ phía sau (ngược với <code>F</code>): <code>B</code> đẩy hàng sau-trên từ Phải → Trái;
+              <code>B'</code> đẩy ngược lại.</p>
+          </div>
+        </div>
+        <div class="callout" style="margin-bottom:0; margin-top:16px;">
+          <strong>Lưu ý về số <code>2</code> (xoay 180°):</strong> Ví dụ <code>F2</code>, <code>U2</code>,
+          <code>R2</code> nghĩa là xoay mặt đó 2 lần liên tiếp (nửa vòng). Với xoay 180°, xoay cùng chiều hay ngược
+          chiều đều cho cùng một kết quả.
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2 -->
+    <section id="mo-phong">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
+        <h2 style="margin:0;">2. Mô phỏng tương tác 3D &amp; Giải khối mẫu</h2>
+        <a href="./sim3d/rubik_3d_simulator_solver.html" target="_blank" rel="noopener"
+          style="font-size:13.5px;font-weight:700;text-decoration:none;background:var(--accent-soft);border:1px solid #bfdbfe;padding:6px 12px;border-radius:8px;color:var(--accent);">
+          Mở mô phỏng 3D toàn màn hình ↗
+        </a>
+      </div>
+      <p class="section-lead" style="margin-top:8px;">
+        Chuyển đổi qua lại giữa chế độ <strong>Tự xoay quan sát chuyển động</strong> và chế độ <strong>Nhập khối mẫu
+          &amp; Giải tự động 3D</strong> theo 4 phương pháp (LBL, CFOP, Keyhole, Corners-First).
+      </p>
+      <iframe id="sim3d-embed-iframe" src="./sim3d/rubik_3d_simulator_solver.html?embed=1"
+        title="Mô phỏng tương tác 3D &amp; Giải Rubik 3x3" scrolling="no"
+        style="width:100%;height:620px;border:0;display:block;background:transparent;overflow:hidden;"></iframe>
+    </section>
+
+    <!-- SECTION 3 -->
+    <section id="nguyen-ly">
+      <h2>3. Nguyên lý cốt lõi: Vùng giao nhau &amp; Hoàn tác</h2>
+      <p class="section-lead">
+        Thay vì nhớ vẹt hàng chục dãy chữ cái, hãy nhìn mọi công thức như sự tương tác giữa hai vùng: <strong>đưa vào
+          vùng giao → tác động → trả về chỗ cũ</strong>.
+      </p>
+
+      <div class="diagram-box">
+        <div class="svg-wrap">
+          <svg width="680" height="175" viewBox="0 0 680 175" xmlns="http://www.w3.org/2000/svg"
+            style="max-width:100%;height:auto;">
+            <!-- Box A: Setup -->
+            <rect x="14" y="30" width="142" height="106" rx="12" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2" />
+            <text x="85" y="56" text-anchor="middle" font-size="14" font-weight="700" fill="#1e3a8a">1. Setup (A)</text>
+            <text x="85" y="80" text-anchor="middle" font-size="12" fill="#334155">Đưa mảnh mục tiêu</text>
+            <text x="85" y="98" text-anchor="middle" font-size="12" fill="#334155">vào vùng thao tác</text>
+            <circle cx="85" cy="118" r="7" fill="#ef4444" />
+
+            <!-- Arrow 1 -->
+            <line x1="160" y1="83" x2="188" y2="83" stroke="#0f172a" stroke-width="2.5" />
+            <polygon points="188,77 198,83 188,89" fill="#0f172a" />
+
+            <!-- Box B: Action -->
+            <rect x="202" y="30" width="142" height="106" rx="12" fill="#fefce8" stroke="#ca8a04" stroke-width="2" />
+            <text x="273" y="56" text-anchor="middle" font-size="14" font-weight="700" fill="#854d0e">2. Tác động
+              (B)</text>
+            <text x="273" y="80" text-anchor="middle" font-size="12" fill="#334155">Hoán đổi / xoay</text>
+            <text x="273" y="98" text-anchor="middle" font-size="12" fill="#334155">trong vùng giao nhau</text>
+            <circle cx="261" cy="118" r="7" fill="#2563eb" />
+            <circle cx="285" cy="118" r="7" fill="#ef4444" />
+
+            <!-- Arrow 2 -->
+            <line x1="348" y1="83" x2="376" y2="83" stroke="#0f172a" stroke-width="2.5" />
+            <polygon points="376,77 386,83 376,89" fill="#0f172a" />
+
+            <!-- Box C: Undo A -->
+            <rect x="390" y="30" width="132" height="106" rx="12" fill="#f0fdf4" stroke="#16a34a" stroke-width="2" />
+            <text x="456" y="56" text-anchor="middle" font-size="14" font-weight="700" fill="#166534">3. Trả về
+              (A')</text>
+            <text x="456" y="80" text-anchor="middle" font-size="12" fill="#334155">Đưa mảnh mới</text>
+            <text x="456" y="98" text-anchor="middle" font-size="12" fill="#334155">về vị trí cũ</text>
+            <circle cx="456" cy="118" r="7" fill="#2563eb" />
+
+            <!-- Arrow 3 -->
+            <line x1="526" y1="83" x2="554" y2="83" stroke="#0f172a" stroke-width="2.5" />
+            <polygon points="554,77 564,83 554,89" fill="#0f172a" />
+
+            <!-- Box D: Undo B -->
+            <rect x="568" y="30" width="98" height="106" rx="12" fill="#f8fafc" stroke="#475569" stroke-width="2" />
+            <text x="617" y="56" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">4. Dọn (B')</text>
+            <text x="617" y="80" text-anchor="middle" font-size="12" fill="#334155">Hoàn tác</text>
+            <text x="617" y="98" text-anchor="middle" font-size="12" fill="#334155">phần phụ</text>
+            <text x="617" y="122" text-anchor="middle" font-size="12" font-weight="700" fill="#0f766e">✓ An toàn</text>
+          </svg>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card card-left">
+          <div class="svg-wrap" id="svg-sec2-comm"></div>
+          <h4>Giao hoán tử <code>[A, B] = A B A' B'</code></h4>
+          <p><code>A</code> đưa mảnh cần sửa vào ô giao với <code>B</code>; <code>B</code> đổi mảnh tại ô giao đó;
+            <code>A'</code>
+            trả mảnh mới về chỗ cũ; <code>B'</code> dọn sạch phần bị ảnh hưởng phụ ở vùng <code>B</code>.</p>
+        </div>
+        <div class="card card-left">
+          <div class="svg-wrap" id="svg-sec2-victim"></div>
+          <h4>Truy vết "Mảnh nạn nhân"</h4>
+          <p>Trước khi xoay một mặt, luôn nhìn xem trên mặt đó có mảnh nào đã giải đúng không. Nếu có, hãy xoay mặt khác
+            để <strong>giấu nó ra ngoài</strong> trước khi thực hiện nước đi.</p>
+        </div>
+      </div>
+
+      <!-- Detailed Example 1: Sexy Move R U R' U' -->
+      <div class="diagram-box" style="margin-top:20px;">
+        <div class="diagram-header">
+          <div class="diagram-title">Ví dụ 1: Giải mã <code>R U R' U'</code> theo tư duy Giao hoán tử
+            <code>[R, U]</code></div>
+          <span class="formula-pill">A = R • B = U • A' = R' • B' = U'</span>
+        </div>
+        <p style="font-size:14px; margin:0 0 14px; color:#334155;">
+          Đây là công thức quan trọng nhất để lắp góc tầng 1. Hãy theo dõi viên góc <strong>Trắng–Đỏ–Xanh dương</strong>
+          (đang ở góc chờ trên-phải) qua 4 nhịp:
+        </p>
+        <div class="grid-2">
+          <div class="card">
+            <div class="svg-wrap" id="svg-ex1-1"></div>
+            <h4>Nhịp 1 — <code>R</code> (Setup A)</h4>
+            <p>Xoay <code>R</code> đẩy cột phải lên: viên góc mục tiêu đi ra phía sau-trên, đồng thời ô đáy được mở lên
+              mặt trước.</p>
+          </div>
+          <div class="card">
+            <div class="svg-wrap" id="svg-ex1-2"></div>
+            <h4>Nhịp 2 — <code>U</code> (Tác động B)</h4>
+            <p>Xoay <code>U</code> đẩy tầng trên sang trái: tách viên góc khỏi cột <code>R</code> để chuẩn bị đóng cột
+              phải.</p>
+          </div>
+          <div class="card">
+            <div class="svg-wrap" id="svg-ex1-3"></div>
+            <h4>Nhịp 3 — <code>R'</code> (Hoàn tác A')</h4>
+            <p>Xoay <code>R'</code> trả cột phải về đáy — giữ nguyên toàn bộ dấu thập đáy và đưa góc vào khe dưới-phải.
+            </p>
+          </div>
+          <div class="card">
+            <div class="svg-wrap" id="svg-ex1-4"></div>
+            <h4>Nhịp 4 — <code>U'</code> (Dọn B')</h4>
+            <p>Xoay <code>U'</code> trả tầng trên về chỗ cũ. Kết thúc 1 chu kỳ (lặp đủ 1, 3 hoặc 5 lần góc sẽ xoay đúng
+              mặt Trắng xuống đáy).</p>
+          </div>
+        </div>
+        <p style="font-size:13.5px; margin:12px 0 0; color:#475569;">
+          <strong>Mẹo khi cạnh bị kẹt ở tầng 2:</strong> Nếu trên tầng <code>U</code> toàn cạnh có màu Vàng nhưng tầng 2
+          vẫn còn cạnh đặt sai chỗ hoặc bị lật ngược, hãy thực hiện công thức lắp khe đó với một cạnh Vàng bất kỳ ở tầng
+          <code>U</code> để "đẩy" viên cạnh bị kẹt lên lại tầng trên.
+        </p>
+        <div class="demo-actions" style="margin-top:12px;">
+          <button type="button" class="demo-btn guide-demo-btn"
+            data-preset="guide-ex1" data-moves="R,U,R',U'"
+            data-highlight="4,6,8,9,13,16,17,18,20,22,24,25"
+            data-title="Ví dụ 1 · Giải mã R U R' U'">Demo</button>
+        </div>
+      </div>
+
+      <!-- Detailed Example 2: Victim Piece D R' D' -->
+      <div class="diagram-box">
+        <div class="diagram-header">
+          <div class="diagram-title">Ví dụ 2: Giấu "Mảnh nạn nhân" khi làm dấu thập trắng (<code>D → R' → D'</code>)
+          </div>
+          <span class="formula-pill">Giấu (D) → Lắp (R') → Trả (D')</span>
+        </div>
+        <p style="font-size:14px; margin:0 0 14px; color:#334155;">
+          Cạnh <strong>Trắng–Xanh dương</strong> đã nằm đúng ở đáy <code>R-D</code>. Giờ muốn hạ cạnh
+          <strong>Trắng–Đỏ</strong> (đang ở giữa <code>F-R</code>) xuống đáy bằng <code>R'</code>: nếu xoay thẳng
+          <code>R'</code>, cạnh Trắng–Xanh dương sẽ bị hất mất! Ta xử lý như sau:
+        </p>
+        <div class="grid-3">
+          <div class="card">
+            <div class="svg-wrap" id="svg-ex2-1"></div>
+            <h4>1. Giấu (<code>D</code>)</h4>
+            <p>Xoay đáy <code>D</code> đẩy cạnh Trắng–Xanh dương ra phía sau (an toàn khỏi mặt <code>R</code>) và đưa
+              khe trống <code>F-D</code> vào <code>R-D</code>.</p>
+          </div>
+          <div class="card">
+            <div class="svg-wrap" id="svg-ex2-2"></div>
+            <h4>2. Lắp (<code>R'</code>)</h4>
+            <p>Xoay <code>R'</code> hạ cạnh Trắng–Đỏ xuống khe trống ở đáy mà hoàn toàn không đụng vào cạnh đã giải.</p>
+          </div>
+          <div class="card">
+            <div class="svg-wrap" id="svg-ex2-3"></div>
+            <h4>3. Trả về (<code>D'</code>)</h4>
+            <p>Xoay <code>D'</code> trả đáy về đúng tâm: Trắng–Đỏ khớp mặt Trước, Trắng–Xanh dương khớp mặt Phải!</p>
+          </div>
+        </div>
+        <p style="font-size:13.5px; margin:12px 0 0; color:#475569;">
+          <strong>Mẹo khi cạnh bị kẹt ở tầng 2:</strong> Nếu trên tầng <code>U</code> toàn cạnh có màu Vàng nhưng tầng 2
+          vẫn còn cạnh đặt sai chỗ hoặc bị lật ngược, hãy thực hiện công thức lắp khe đó với một cạnh Vàng bất kỳ ở tầng
+          <code>U</code> để "đẩy" viên cạnh bị kẹt lên lại tầng trên.
+        </p>
+        <div class="demo-actions" style="margin-top:12px;">
+          <button type="button" class="demo-btn guide-demo-btn"
+            data-preset="guide-ex2" data-moves="D,R',D'"
+            data-highlight="4,12,13,16,22,23,32"
+            data-title="Ví dụ 2 · Giấu mảnh nạn nhân D R' D'">Demo</button>
+        </div>
+      </div>
+
+      <!-- Detailed Example 3: Second Layer U R U' R' U' F' U F -->
+      <div class="diagram-box">
+        <div class="diagram-header">
+          <div class="diagram-title">Ví dụ 3: Đẩy ngược hướng ở Tầng 2 (<code>U R U' R' U' F' U F</code>)</div>
+          <span class="formula-pill">Giấu (U) → Đón góc (R U' R') → Lắp cặp (U' F' U F)</span>
+        </div>
+        <p style="font-size:14px; margin:0 0 14px; color:#334155;">
+          Cạnh <strong>Đỏ–Xanh dương</strong> cần lắp vào khe Phải tầng 2. Nước đầu tiên <code>U</code> đẩy cạnh sang
+          <em>trái</em> chính là bước giấu mảnh mục tiêu ra khỏi mặt <code>R</code> để tránh va chạm khi mở khe đón góc:
+        </p>
+        <div class="grid-3">
+          <div class="card">
+            <div class="svg-wrap" id="svg-ex3-1"></div>
+            <h4>1. Giấu cạnh (<code>U</code>)</h4>
+            <p>Đẩy cạnh Đỏ–Xanh dương sang trái (<code>U</code>) để tách khỏi mặt <code>R</code>, không bị kéo lệch khi
+              xoay <code>R</code>.</p>
+          </div>
+          <div class="card">
+            <div class="svg-wrap" id="svg-ex3-2"></div>
+            <h4>2. Mở khe &amp; Ghép (<code>R U' R'</code>)</h4>
+            <p>Đưa góc tầng 1 lên, trả <code>U'</code> để ghép thành cặp Đỏ–Xanh dương khớp nhau, rồi hạ <code>R'</code>
+              xuống.</p>
+          </div>
+          <div class="card">
+            <div class="svg-wrap" id="svg-ex3-3"></div>
+            <h4>3. Đưa cặp vào khe (<code>U' F' U F</code>)</h4>
+            <p>Mở mặt trước (<code>F'</code>), đẩy cặp góc-cạnh vào khe Phải rồi đóng <code>F</code> lại — tầng 1 và
+              tầng 2 đều hoàn thiện.</p>
+          </div>
+        </div>
+        <p style="font-size:13.5px; margin:12px 0 0; color:#475569;">
+          <strong>Mẹo khi cạnh bị kẹt ở tầng 2:</strong> Nếu trên tầng <code>U</code> toàn cạnh có màu Vàng nhưng tầng 2
+          vẫn còn cạnh đặt sai chỗ hoặc bị lật ngược, hãy thực hiện công thức lắp khe đó với một cạnh Vàng bất kỳ ở tầng
+          <code>U</code> để "đẩy" viên cạnh bị kẹt lên lại tầng trên.
+        </p>
+        <div class="demo-actions" style="margin-top:12px;">
+          <button type="button" class="demo-btn guide-demo-btn"
+            data-preset="guide-ex3" data-moves="U,R,U',R',U',F',U,F"
+            data-highlight="4,7,13,14,15,16,17,19,21,22,24,25,26,27,28,29,30,31,32,33,34,35,39,40,41,42,43,44,48,49,50,51,52,53"
+            data-title="Ví dụ 3 · Chèn cạnh tầng 2 U R U' R' U' F' U F">Demo</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: 4 ISOMETRIC SVG DIAGRAMS -->
+    <section id="cac-buoc">
+      <h2>4. Minh họa SVG 3D &amp; Sơ đồ cho 4 giai đoạn giải Rubik 3x3</h2>
+      <p class="section-lead">
+        Mỗi giai đoạn dưới đây đều có hình khối 3D vector SVG (vẽ tự động) kèm sơ đồ nhận diện từng trường hợp cụ thể.
+      </p>
+
+      <!-- Step 1 -->
+      <div class="diagram-box">
+        <div class="diagram-header">
+          <div class="diagram-title">Bước 1: Dấu thập trắng (Khớp tâm bên)</div>
+          <span class="formula-pill">2 bước nhỏ: 1a → 1b</span>
+        </div>
+        <div class="grid-2">
+          <!-- 1a -->
+          <div class="card card-left">
+            <div
+              style="display:flex; justify-content:space-between; align-items:center; width:100%; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+              <h4 style="margin:0;">1a. Khớp tâm &amp; hạ 180°</h4>
+              <span class="formula-pill">U → F2</span>
+            </div>
+            <div class="svg-wrap" id="svg-step-1"></div>
+            <p>
+              Đưa cạnh có màu Trắng lên tầng <code>U</code>, xoay <code>U</code> sao cho màu bên trùng tâm mặt (ví dụ Đỏ
+              trùng tâm Đỏ), rồi xoay <strong>180°</strong> (<code>F2</code>) đưa xuống đáy. Nếu mặt Trắng bị
+              <strong>lật ngang</strong> ở tầng <code>U</code>, không xoay <code>F2</code> mà đẩy sang cạnh bên rồi hạ
+              xuống (ví dụ <code>U' R' F R</code>).
+            </p>
+            <div class="demo-actions" style="margin-top:12px;">
+              <button type="button" class="demo-btn guide-demo-btn"
+                data-preset="guide-step-1" data-moves="F2"
+                data-title="Bước 1a · Hạ cạnh Trắng–Đỏ bằng F2">Demo</button>
+            </div>
+          </div>
+          <!-- 1b -->
+          <div class="card card-left">
+            <div
+              style="display:flex; justify-content:space-between; align-items:center; width:100%; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+              <h4 style="margin:0;">1b. Kiểm tra 4 tâm bên</h4>
+              <span class="formula-pill">4 cạnh = 4 tâm</span>
+            </div>
+            <div class="svg-wrap">
+              <svg width="340" height="172" viewBox="0 0 340 172" xmlns="http://www.w3.org/2000/svg">
+                <!-- Wrong Cross -->
+                <text x="82" y="18" text-anchor="middle" font-size="12" font-weight="700" fill="#be123c">✗ Sai (lệch tâm
+                  bên)</text>
+                <g transform="translate(55, 56)">
+                  <rect x="0" y="0" width="54" height="54" rx="4" fill="#1e293b" />
+                  <rect x="4" y="4" width="14" height="14" fill="#94a3b8" />
+                  <rect x="20" y="4" width="14" height="14" fill="#f8fafc" />
+                  <rect x="36" y="4" width="14" height="14" fill="#94a3b8" />
+                  <rect x="4" y="20" width="14" height="14" fill="#f8fafc" />
+                  <rect x="20" y="20" width="14" height="14" fill="#f8fafc" />
+                  <rect x="36" y="20" width="14" height="14" fill="#f8fafc" />
+                  <rect x="4" y="36" width="14" height="14" fill="#94a3b8" />
+                  <rect x="20" y="36" width="14" height="14" fill="#f8fafc" />
+                  <rect x="36" y="36" width="14" height="14" fill="#94a3b8" />
+                  <rect x="20" y="-12" width="14" height="9" rx="2" fill="#22c55e" stroke="#0f172a" stroke-width="1" />
+                  <rect x="20" y="-24" width="14" height="9" rx="2" fill="#f97316" stroke="#0f172a" stroke-width="1" />
+                  <rect x="57" y="20" width="9" height="14" rx="2" fill="#ef4444" stroke="#0f172a" stroke-width="1" />
+                  <rect x="69" y="20" width="9" height="14" rx="2" fill="#2563eb" stroke="#0f172a" stroke-width="1" />
+                  <rect x="20" y="57" width="14" height="9" rx="2" fill="#2563eb" stroke="#0f172a" stroke-width="1" />
+                  <rect x="20" y="69" width="14" height="9" rx="2" fill="#ef4444" stroke="#0f172a" stroke-width="1" />
+                  <rect x="-12" y="20" width="9" height="14" rx="2" fill="#f97316" stroke="#0f172a" stroke-width="1" />
+                  <rect x="-24" y="20" width="9" height="14" rx="2" fill="#22c55e" stroke="#0f172a" stroke-width="1" />
+                </g>
+                <text x="82" y="156" text-anchor="middle" font-size="10.5" font-weight="600" fill="#be123c">Cạnh bên
+                  lệch 4 tâm</text>
+
+                <!-- Divider -->
+                <line x1="170" y1="12" x2="170" y2="162" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4,3" />
+
+                <!-- Correct Cross -->
+                <text x="258" y="18" text-anchor="middle" font-size="12" font-weight="700" fill="#166534">✓ Đúng (trùng
+                  4 tâm)</text>
+                <g transform="translate(231, 56)">
+                  <rect x="0" y="0" width="54" height="54" rx="4" fill="#1e293b" />
+                  <rect x="4" y="4" width="14" height="14" fill="#94a3b8" />
+                  <rect x="20" y="4" width="14" height="14" fill="#f8fafc" />
+                  <rect x="36" y="4" width="14" height="14" fill="#94a3b8" />
+                  <rect x="4" y="20" width="14" height="14" fill="#f8fafc" />
+                  <rect x="20" y="20" width="14" height="14" fill="#f8fafc" />
+                  <rect x="36" y="20" width="14" height="14" fill="#f8fafc" />
+                  <rect x="4" y="36" width="14" height="14" fill="#94a3b8" />
+                  <rect x="20" y="36" width="14" height="14" fill="#f8fafc" />
+                  <rect x="36" y="36" width="14" height="14" fill="#94a3b8" />
+                  <rect x="20" y="-12" width="14" height="9" rx="2" fill="#f97316" stroke="#0f172a" stroke-width="1" />
+                  <rect x="20" y="-24" width="14" height="9" rx="2" fill="#f97316" stroke="#0f172a" stroke-width="1" />
+                  <rect x="57" y="20" width="9" height="14" rx="2" fill="#2563eb" stroke="#0f172a" stroke-width="1" />
+                  <rect x="69" y="20" width="9" height="14" rx="2" fill="#2563eb" stroke="#0f172a" stroke-width="1" />
+                  <rect x="20" y="57" width="14" height="9" rx="2" fill="#ef4444" stroke="#0f172a" stroke-width="1" />
+                  <rect x="20" y="69" width="14" height="9" rx="2" fill="#ef4444" stroke="#0f172a" stroke-width="1" />
+                  <rect x="-12" y="20" width="9" height="14" rx="2" fill="#22c55e" stroke="#0f172a" stroke-width="1" />
+                  <rect x="-24" y="20" width="9" height="14" rx="2" fill="#22c55e" stroke="#0f172a" stroke-width="1" />
+                </g>
+                <text x="258" y="156" text-anchor="middle" font-size="10.5" font-weight="600" fill="#166534">4 cạnh
+                  trùng 4 tâm</text>
+              </svg>
+            </div>
+            <p>
+              Dấu thập đúng không chỉ có 4 ô Trắng ở đáy, mà <strong>cả 4 màu cạnh bên đều phải khớp với 4 tâm xung
+                quanh</strong>.
+            </p>
+            <div class="demo-actions" style="margin-top:12px;">
+                <button type="button" class="demo-btn guide-demo-btn"
+                  data-preset="guide-step-1-check" data-moves=""
+                  data-title="Bước 1b · Kiểm tra 4 cạnh khớp tâm">Xem trạng thái</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 2 -->
+      <div class="diagram-box">
+        <div class="diagram-header">
+          <div class="diagram-title">Bước 2: Góc tầng 1 (Đưa lên chờ &amp; Lắp)</div>
+          <span class="formula-pill">2 phần: 2a → 2b</span>
+        </div>
+        <div class="grid-2">
+          <!-- 2a -->
+          <div class="card card-left">
+            <div
+              style="display:flex; justify-content:space-between; align-items:center; width:100%; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+              <h4 style="margin:0;">2a. Đưa góc lên khe chờ</h4>
+              <span class="formula-pill">R U R' U'</span>
+            </div>
+            <div class="svg-wrap" id="svg-step-2"></div>
+            <p>
+              Đặt góc có màu Trắng ngay phía trên khe đích (giao điểm 3 tâm), rồi lặp <code>R U R' U'</code> đến khi góc
+              lọt đúng xuống tầng 1 mà không phá dấu thập đáy. Nếu góc bị <strong>kẹt sẵn ở tầng 1</strong> (sai chỗ
+              hoặc lật sai hướng), hãy đặt nó ở góc dưới-phải và làm <code>R U R' U'</code> 1 lần để đẩy lên tầng
+              <code>U</code> trước.
+            </p>
+            <div class="demo-actions" style="margin-top:12px;">
+              <button type="button" class="demo-btn guide-demo-btn"
+                data-preset="guide-step-2" data-moves="R,U,R',U'"
+                data-title="Bước 2a · Một chu kỳ R U R' U'">Demo</button>
+            </div>
+          </div>
+          <!-- 2b -->
+          <div class="card card-left">
+            <div
+              style="display:flex; justify-content:space-between; align-items:center; width:100%; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+              <h4 style="margin:0;">2b. Số lần lặp theo hướng Trắng</h4>
+              <span class="formula-pill">1 • 3 • 5 lần</span>
+            </div>
+            <div class="svg-wrap">
+              <svg width="290" height="160" viewBox="0 0 290 160" xmlns="http://www.w3.org/2000/svg">
+                <text x="145" y="16" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">3 hướng mặt
+                  Trắng khi nằm ở góc chờ (trên-phải)</text>
+                <!-- Case 1: White on R -->
+                <g transform="translate(14, 34)">
+                  <polygon points="36,8 62,21 36,34 10,21" fill="#ef4444" stroke="#0f172a" stroke-width="1.5" />
+                  <polygon points="10,21 36,34 36,60 10,47" fill="#2563eb" stroke="#0f172a" stroke-width="1.5" />
+                  <polygon points="36,34 62,21 62,47 36,60" fill="#f8fafc" stroke="#0f172a" stroke-width="1.5" />
+                  <text x="36" y="78" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1d4ed8">Hướng
+                    Phải</text>
+                  <text x="36" y="94" text-anchor="middle" font-size="10" fill="#334155">1 lần R U R' U'</text>
+                </g>
+                <!-- Case 2: White on U -->
+                <g transform="translate(108, 34)">
+                  <polygon points="36,8 62,21 36,34 10,21" fill="#f8fafc" stroke="#0f172a" stroke-width="1.5" />
+                  <polygon points="10,21 36,34 36,60 10,47" fill="#ef4444" stroke="#0f172a" stroke-width="1.5" />
+                  <polygon points="36,34 62,21 62,47 36,60" fill="#2563eb" stroke="#0f172a" stroke-width="1.5" />
+                  <text x="36" y="78" text-anchor="middle" font-size="10.5" font-weight="700" fill="#b45309">Hướng
+                    Lên</text>
+                  <text x="36" y="94" text-anchor="middle" font-size="10" fill="#334155">3 lần R U R' U'</text>
+                </g>
+                <!-- Case 3: White on F -->
+                <g transform="translate(202, 34)">
+                  <polygon points="36,8 62,21 36,34 10,21" fill="#2563eb" stroke="#0f172a" stroke-width="1.5" />
+                  <polygon points="10,21 36,34 36,60 10,47" fill="#f8fafc" stroke="#0f172a" stroke-width="1.5" />
+                  <polygon points="36,34 62,21 62,47 36,60" fill="#ef4444" stroke="#0f172a" stroke-width="1.5" />
+                  <text x="36" y="78" text-anchor="middle" font-size="10.5" font-weight="700" fill="#166534">Hướng
+                    Trước</text>
+                  <text x="36" y="94" text-anchor="middle" font-size="10" fill="#334155">5 lần (hoặc U R U' R')</text>
+                </g>
+              </svg>
+            </div>
+            <p>
+              Quan sát mặt Trắng ở góc chờ trên-phải: hướng <strong>Phải</strong> lặp 1 lần, hướng <strong>Lên</strong>
+              lặp 3 lần, hướng <strong>Trước</strong> lặp 5 lần (hoặc xoay nhanh <code>U R U' R'</code>).
+            </p>
+            <div class="demo-actions" style="margin-top:12px;">
+              <button type="button" class="demo-btn guide-demo-btn"
+                data-preset="guide-step-2-right" data-moves="R,U,R',U'"
+                data-title="Bước 2b · Hướng Trắng sang Phải, lặp 1 lần">Trắng sang Phải · 1 lần</button>
+              <button type="button" class="demo-btn guide-demo-btn"
+                data-preset="guide-step-2-orient" data-moves="R,U,R',U',R,U,R',U',R,U,R',U'"
+                data-title="Bước 2b · Hướng Trắng lên, lặp 3 lần">Trắng hướng Lên · 3 lần</button>
+              <button type="button" class="demo-btn guide-demo-btn"
+                data-preset="guide-step-2-front" data-moves="R,U,R',U',R,U,R',U',R,U,R',U',R,U,R',U',R,U,R',U'"
+                data-title="Bước 2b · Hướng Trắng ra Trước, lặp 5 lần">Trắng ra Trước · 5 lần</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 3 -->
+      <div class="diagram-box">
+        <div class="diagram-header">
+          <div class="diagram-title">Bước 3: Cạnh tầng 2 (Đẩy ngược hướng &amp; Đón cặp)</div>
+          <span class="formula-pill">2 hướng đối xứng: 3a • 3b</span>
+        </div>
+        <div class="grid-2">
+          <!-- 3a -->
+          <div class="card card-left">
+            <div
+              style="display:flex; justify-content:space-between; align-items:center; width:100%; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+              <h4 style="margin:0;">3a. Lắp vào khe Phải</h4>
+              <span class="formula-pill">U R U' R' U' F' U F</span>
+            </div>
+            <div class="svg-wrap" id="svg-step-3-right"></div>
+            <p>
+              Cạnh Đỏ–Xanh dương khớp tâm Đỏ, màu trên là Xanh dương (bên phải) → đẩy ngược sang trái (<code>U</code>)
+              rồi dùng <code>R U' R' U' F' U F</code> để đón cặp góc-cạnh vào khe Phải.
+            </p>
+            <div class="demo-actions" style="margin-top:12px;">
+              <button type="button" class="demo-btn guide-demo-btn"
+                data-preset="guide-step-3-right" data-moves="U,R,U',R',U',F',U,F"
+                data-title="Bước 3a · Lắp cạnh vào khe Phải">Demo</button>
+            </div>
+          </div>
+          <!-- 3b -->
+          <div class="card card-left">
+            <div
+              style="display:flex; justify-content:space-between; align-items:center; width:100%; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+              <h4 style="margin:0;">3b. Lắp vào khe Trái</h4>
+              <span class="formula-pill">U' L' U L U F U' F'</span>
+            </div>
+            <div class="svg-wrap" id="svg-step-3-left"></div>
+            <p>
+              Cạnh Đỏ–Xanh lá khớp tâm Đỏ, màu trên là Xanh lá (bên trái) → đẩy ngược sang phải (<code>U'</code>) rồi
+              dùng <code>L' U L U F U' F'</code> để đón cặp góc-cạnh vào khe Trái.
+            </p>
+            <div class="demo-actions" style="margin-top:12px;">
+              <button type="button" class="demo-btn guide-demo-btn"
+                data-preset="guide-step-3-left" data-moves="U',L',U,L,U,F,U',F'"
+                data-title="Bước 3b · Lắp cạnh vào khe Trái">Demo</button>
+            </div>
+          </div>
+        </div>
+        <p style="font-size:13.5px; margin:12px 0 0; color:#475569;">
+          <strong>Mẹo khi cạnh bị kẹt ở tầng 2:</strong> Nếu trên tầng <code>U</code> toàn cạnh có màu Vàng nhưng tầng 2
+          vẫn còn cạnh đặt sai chỗ hoặc bị lật ngược, hãy thực hiện công thức lắp khe đó với một cạnh Vàng bất kỳ ở tầng
+          <code>U</code> để "đẩy" viên cạnh bị kẹt lên lại tầng trên.
+        </p>
+      </div>
+
+      <!-- Step 4 -->
+      <div class="diagram-box">
+        <div class="diagram-header">
+          <div class="diagram-title">Bước 4: Tầng cuối (Dấu thập vàng → Đổi vị trí → Lật góc)</div>
+          <span class="formula-pill">4 bước nhỏ tuần tự: 4a → 4b-1 → 4b-2 → 4c</span>
+        </div>
+
+        <div class="grid-2">
+          <!-- 4a -->
+          <div class="card card-left">
+            <div
+              style="display:flex; justify-content:space-between; align-items:center; width:100%; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+              <h4 style="margin:0;">4a. Tạo dấu thập Vàng</h4>
+              <span class="formula-pill">F R U R' U' F'</span>
+            </div>
+            <div class="svg-wrap">
+              <svg width="310" height="106" viewBox="0 0 310 106" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <marker id="arrY-4a" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5"
+                    orient="auto">
+                    <path d="M 0 0 L 10 5 L 0 10 z" fill="#1d4ed8" />
+                  </marker>
+                </defs>
+                <!-- Dot -->
+                <g transform="translate(6, 12)">
+                  <rect x="0" y="0" width="54" height="54" rx="4" fill="#1e293b" />
+                  <rect x="20" y="20" width="14" height="14" fill="#facc15" />
+                  <rect x="4" y="4" width="14" height="14" fill="#94a3b8" />
+                  <rect x="20" y="4" width="14" height="14" fill="#94a3b8" />
+                  <rect x="36" y="4" width="14" height="14" fill="#94a3b8" />
+                  <rect x="4" y="20" width="14" height="14" fill="#94a3b8" />
+                  <rect x="36" y="20" width="14" height="14" fill="#94a3b8" />
+                  <rect x="4" y="36" width="14" height="14" fill="#94a3b8" />
+                  <rect x="20" y="36" width="14" height="14" fill="#94a3b8" />
+                  <rect x="36" y="36" width="14" height="14" fill="#94a3b8" />
+                  <text x="27" y="72" text-anchor="middle" font-size="10.5" font-weight="600" fill="#334155">1.
+                    Chấm</text>
+                </g>
+                <line x1="64" y1="39" x2="78" y2="39" stroke="#1d4ed8" stroke-width="2" marker-end="url(#arrY-4a)" />
+                <!-- L-shape -->
+                <g transform="translate(84, 12)">
+                  <rect x="0" y="0" width="54" height="54" rx="4" fill="#1e293b" />
+                  <rect x="4" y="4" width="14" height="14" fill="#94a3b8" />
+                  <rect x="20" y="4" width="14" height="14" fill="#facc15" />
+                  <rect x="36" y="4" width="14" height="14" fill="#94a3b8" />
+                  <rect x="4" y="20" width="14" height="14" fill="#facc15" />
+                  <rect x="20" y="20" width="14" height="14" fill="#facc15" />
+                  <rect x="36" y="20" width="14" height="14" fill="#94a3b8" />
+                  <rect x="4" y="36" width="14" height="14" fill="#94a3b8" />
+                  <rect x="20" y="36" width="14" height="14" fill="#94a3b8" />
+                  <rect x="36" y="36" width="14" height="14" fill="#94a3b8" />
+                  <text x="27" y="72" text-anchor="middle" font-size="10.5" font-weight="600" fill="#334155">2. Chữ L
+                    (9h–12h)</text>
+                </g>
+                <line x1="142" y1="39" x2="156" y2="39" stroke="#1d4ed8" stroke-width="2" marker-end="url(#arrY-4a)" />
+                <!-- Line -->
+                <g transform="translate(162, 12)">
+                  <rect x="0" y="0" width="54" height="54" rx="4" fill="#1e293b" />
+                  <rect x="4" y="4" width="14" height="14" fill="#94a3b8" />
+                  <rect x="20" y="4" width="14" height="14" fill="#94a3b8" />
+                  <rect x="36" y="4" width="14" height="14" fill="#94a3b8" />
+                  <rect x="4" y="20" width="14" height="14" fill="#facc15" />
+                  <rect x="20" y="20" width="14" height="14" fill="#facc15" />
+                  <rect x="36" y="20" width="14" height="14" fill="#facc15" />
+                  <rect x="4" y="36" width="14" height="14" fill="#94a3b8" />
+                  <rect x="20" y="36" width="14" height="14" fill="#94a3b8" />
+                  <rect x="36" y="36" width="14" height="14" fill="#94a3b8" />
+                  <text x="27" y="72" text-anchor="middle" font-size="10.5" font-weight="600" fill="#334155">3. Ngang
+                    (9h–3h)</text>
+                </g>
+                <line x1="220" y1="39" x2="234" y2="39" stroke="#1d4ed8" stroke-width="2" marker-end="url(#arrY-4a)" />
+                <!-- Cross -->
+                <g transform="translate(240, 12)">
+                  <rect x="0" y="0" width="54" height="54" rx="4" fill="#1e293b" />
+                  <rect x="4" y="4" width="14" height="14" fill="#94a3b8" />
+                  <rect x="20" y="4" width="14" height="14" fill="#facc15" />
+                  <rect x="36" y="4" width="14" height="14" fill="#94a3b8" />
+                  <rect x="4" y="20" width="14" height="14" fill="#facc15" />
+                  <rect x="20" y="20" width="14" height="14" fill="#facc15" />
+                  <rect x="36" y="20" width="14" height="14" fill="#facc15" />
+                  <rect x="4" y="36" width="14" height="14" fill="#94a3b8" />
+                  <rect x="20" y="36" width="14" height="14" fill="#facc15" />
+                  <rect x="36" y="36" width="14" height="14" fill="#94a3b8" />
+                  <text x="27" y="72" text-anchor="middle" font-size="10.5" font-weight="700" fill="#166534">✓ Dấu
+                    thập</text>
+                </g>
+              </svg>
+            </div>
+            <p>
+              Lặp <code>F R U R' U' F'</code> cho đến khi có dấu thập Vàng. Đặt <strong>chữ L ở góc 9h–12h</strong> và
+              đặt <strong>thanh thẳng nằm ngang (trái–phải)</strong> trước khi xoay.
+            </p>
+            <div class="demo-actions" style="margin-top:12px;">
+              <button type="button" class="demo-btn guide-demo-btn"
+                data-preset="guide-step-4a" data-moves="F,R,U,R',U',F'"
+                data-title="Bước 4a · Tạo dấu thập Vàng">Demo</button>
+            </div>
+          </div>
+
+          <!-- 4b-1 -->
+          <div class="card card-left">
+            <div
+              style="display:flex; justify-content:space-between; align-items:center; width:100%; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+              <h4 style="margin:0;">4b-1. Đưa 4 cạnh về đúng tâm</h4>
+              <span class="formula-pill">R U R' U R U2 R' U</span>
+            </div>
+            <div class="svg-wrap">
+              <svg width="260" height="156" viewBox="0 0 260 156" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <marker id="arrSwap4b1" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5"
+                    orient="auto-start-reverse">
+                    <path d="M 0 0 L 10 5 L 0 10 z" fill="#1d4ed8" />
+                  </marker>
+                </defs>
+                <g transform="translate(88, 36)">
+                  <!-- Top face U -->
+                  <rect x="0" y="0" width="84" height="84" rx="6" fill="#1e293b" />
+                  <rect x="6" y="6" width="22" height="22" fill="#94a3b8" />
+                  <rect x="31" y="6" width="22" height="22" fill="#facc15" />
+                  <rect x="56" y="6" width="22" height="22" fill="#94a3b8" />
+                  <rect x="6" y="31" width="22" height="22" fill="#facc15" />
+                  <rect x="31" y="31" width="22" height="22" fill="#facc15" />
+                  <rect x="56" y="31" width="22" height="22" fill="#facc15" />
+                  <rect x="6" y="56" width="22" height="22" fill="#94a3b8" />
+                  <rect x="31" y="56" width="22" height="22" fill="#facc15" />
+                  <rect x="56" y="56" width="22" height="22" fill="#94a3b8" />
+                  <!-- Side indicators: Back (Orange) & Right (Blue) matched; Front & Left swapped -->
+                  <!-- Back (Orange = Orange) -->
+                  <rect x="31" y="-15" width="22" height="11" rx="2" fill="#f97316" stroke="#16a34a" stroke-width="2" />
+                  <text x="42" y="-21" text-anchor="middle" font-size="10" font-weight="700" fill="#166534">✓ Sau
+                    (khớp)</text>
+                  <!-- Right (Blue = Blue) -->
+                  <rect x="88" y="31" width="11" height="22" rx="2" fill="#2563eb" stroke="#16a34a" stroke-width="2" />
+                  <text x="105" y="46" text-anchor="start" font-size="10" font-weight="700" fill="#166534">✓ Phải</text>
+                  <!-- Front (Green on Red face) -->
+                  <rect x="31" y="88" width="22" height="11" rx="2" fill="#22c55e" stroke="#be123c" stroke-width="2" />
+                  <text x="42" y="112" text-anchor="middle" font-size="10" font-weight="700" fill="#be123c">Trước
+                    (đổi)</text>
+                  <!-- Left (Red on Green face) -->
+                  <rect x="-15" y="31" width="11" height="22" rx="2" fill="#ef4444" stroke="#be123c" stroke-width="2" />
+                  <text x="-21" y="46" text-anchor="end" font-size="10" font-weight="700" fill="#be123c">Trái
+                    (đổi)</text>
+                  <!-- Curved bidirectional swap arrow between Front and Left edges -->
+                  <path d="M 16 66 Q -2 62 16 42" fill="none" stroke="#1d4ed8" stroke-width="2.5"
+                    marker-start="url(#arrSwap4b1)" marker-end="url(#arrSwap4b1)" />
+                </g>
+              </svg>
+            </div>
+            <p>
+              Xoay <code>U</code> để tìm 2 cạnh đã khớp tâm bên, đặt chúng ở mặt <strong>Sau &amp; Phải</strong>, rồi
+              xoay công thức để hoán đổi 2 cạnh <strong>Trước ↔ Trái</strong>. (Nếu 2 cạnh đúng nằm đối diện, xoay 1 lần
+              từ góc bất kỳ).
+            </p>
+            <div class="demo-actions" style="margin-top:12px;">
+              <button type="button" class="demo-btn guide-demo-btn"
+                data-preset="guide-step-4b1" data-moves="R,U,R',U,R,U2,R',U"
+                data-title="Bước 4b-1 · Hoán vị cạnh tầng cuối">Demo</button>
+            </div>
+          </div>
+
+          <!-- 4b-2 -->
+          <div class="card card-left">
+            <div
+              style="display:flex; justify-content:space-between; align-items:center; width:100%; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+              <h4 style="margin:0;">4b-2. Đưa 4 góc về đúng vị trí</h4>
+              <span class="formula-pill">U R U' L' U R' U' L</span>
+            </div>
+            <div class="svg-wrap">
+              <svg width="260" height="156" viewBox="0 0 260 156" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <marker id="arrNiklas" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5"
+                    orient="auto">
+                    <path d="M 0 0 L 10 5 L 0 10 z" fill="#1d4ed8" />
+                  </marker>
+                </defs>
+                <g transform="translate(88, 36)">
+                  <rect x="0" y="0" width="84" height="84" rx="6" fill="#1e293b" />
+                  <!-- Corners -->
+                  <rect x="6" y="6" width="22" height="22" rx="3" fill="#fde047" stroke="#1d4ed8" stroke-width="2" />
+                  <rect x="56" y="6" width="22" height="22" rx="3" fill="#fde047" stroke="#1d4ed8" stroke-width="2" />
+                  <rect x="6" y="56" width="22" height="22" rx="3" fill="#fde047" stroke="#1d4ed8" stroke-width="2" />
+                  <!-- Fixed Front-Right corner -->
+                  <rect x="56" y="56" width="22" height="22" rx="3" fill="#bbf7d0" stroke="#16a34a"
+                    stroke-width="2.5" />
+                  <text x="67" y="71" text-anchor="middle" font-size="11" font-weight="700" fill="#166534">✓</text>
+                  <!-- Cross -->
+                  <rect x="31" y="6" width="22" height="22" fill="#facc15" />
+                  <rect x="6" y="31" width="22" height="22" fill="#facc15" />
+                  <rect x="31" y="31" width="22" height="22" fill="#facc15" />
+                  <rect x="56" y="31" width="22" height="22" fill="#facc15" />
+                  <rect x="31" y="56" width="22" height="22" fill="#facc15" />
+                  <!-- 3-cycle arrows: UFL -> UBR -> UBL -> UFL -->
+                  <path d="M 17 52 Q 36 32 52 17" fill="none" stroke="#1d4ed8" stroke-width="2.2"
+                    marker-end="url(#arrNiklas)" />
+                  <path d="M 52 14 L 32 14" fill="none" stroke="#1d4ed8" stroke-width="2.2"
+                    marker-end="url(#arrNiklas)" />
+                  <path d="M 14 32 L 14 52" fill="none" stroke="#1d4ed8" stroke-width="2.2"
+                    marker-end="url(#arrNiklas)" />
+                  <!-- Labels -->
+                  <text x="67" y="102" text-anchor="middle" font-size="10" font-weight="700" fill="#166534">Giữ góc đúng
+                    ở đây</text>
+                  <text x="17" y="-8" text-anchor="middle" font-size="10" font-weight="600" fill="#1d4ed8">3 góc này đổi
+                    vòng</text>
+                </g>
+              </svg>
+            </div>
+            <p>
+              Tìm 1 góc đã nằm đúng giao điểm 3 tâm (chưa cần lật đúng mặt Vàng), giữ nó ở góc <strong>Trên–Trước–Phải
+                (✓)</strong> rồi lặp công thức đến khi cả 4 góc đều đúng chỗ. (Nếu chưa có góc nào đúng, xoay 1 lần từ
+              góc bất kỳ).
+            </p>
+            <div class="demo-actions" style="margin-top:12px;">
+              <button type="button" class="demo-btn guide-demo-btn"
+                data-preset="guide-step-4b2" data-moves="U,R,U',L',U,R',U',L"
+                data-title="Bước 4b-2 · Hoán vị góc tầng cuối">Demo</button>
+            </div>
+          </div>
+
+          <!-- 4c -->
+          <div class="card card-left">
+            <div
+              style="display:flex; justify-content:space-between; align-items:center; width:100%; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+              <h4 style="margin:0;">4c. Lật góc tại chỗ</h4>
+              <span class="formula-pill">R' D' R D</span>
+            </div>
+            <div class="svg-wrap" id="svg-step-4"></div>
+            <p>
+              Giữ cố định hướng khối và lặp <code>R' D' R D</code> tại góc <strong>Trên–Trước–Phải</strong> cho đến khi
+              mặt Vàng hướng lên trên, sau đó <strong>chỉ xoay <code>U</code></strong> để đưa góc tiếp theo vào đúng vị
+              trí đó.
+            </p>
+            <div class="demo-actions" style="margin-top:12px;">
+              <button type="button" class="demo-btn guide-demo-btn"
+                data-preset="guide-step-4c" data-moves="R',D',R,D,R',D',R,D"
+                data-title="Bước 4c · Lật góc tại chỗ">Demo</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout warn">
+        <strong>Mẹo tránh rối khối ở bước lật góc:</strong> Khi lặp <code>R' D' R D</code>, hai tầng dưới sẽ tạm thời
+        trông như bị xáo trộn. Đừng dừng giữa chừng — cứ hoàn thành đủ chu kỳ cho đến khi mặt Vàng hướng lên trên, sau
+        đó <strong>chỉ xoay mặt <code>U</code></strong> để đưa góc tiếp theo vào đúng vị trí đó.
+      </div>
+    </section>
+
+    <!-- SECTION 5 -->
+    <section id="tong-ket">
+      <h2>5. Bảng tự kiểm tra theo tư duy suy luận</h2>
+      <p class="section-lead">
+        Tra cứu nhanh mục tiêu, điều kiện cầm khối trước khi xoay và cách xử lý khi gặp tình huống kẹt ở từng giai đoạn.
+      </p>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Giai đoạn</th>
+              <th>Mục tiêu thực chất</th>
+              <th>Công thức chính</th>
+              <th>Câu hỏi tự kiểm tra trước khi xoay</th>
+              <th>Xử lý nhanh khi kẹt / lỗi</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>1. Dấu thập đáy</strong></td>
+              <td>4 cạnh đáy đúng cả màu Trắng lẫn 4 tâm bên</td>
+              <td><code>U → F2</code></td>
+              <td>Màu cạnh bên đã thẳng hàng với tâm mặt đó trước khi xoay 180° chưa?</td>
+              <td>Nếu cạnh Trắng bị lật ngang ở tầng <code>U</code>, đẩy sang cạnh bên rồi hạ xuống
+                (<code>U' R' F R</code>).</td>
+            </tr>
+            <tr>
+              <td><strong>2. Góc tầng 1</strong></td>
+              <td>4 góc đáy nằm đúng giao điểm 3 tâm</td>
+              <td><code>R U R' U'</code><br /><span style="font-size:12.5px; color:var(--muted);">(lặp 1, 3 hoặc 5
+                  lần)</span></td>
+              <td>Viên góc đang nằm ngay trên khe đích chưa? Mặt Trắng đang hướng Phải, Lên hay Trước?</td>
+              <td>Nếu góc kẹt sẵn ở tầng 1 (sai chỗ/hướng), đặt ở góc dưới-phải và làm <code>R U R' U'</code> 1 lần để
+                đẩy lên.</td>
+            </tr>
+            <tr>
+              <td><strong>3. Cạnh tầng 2</strong></td>
+              <td>4 cạnh không có Vàng nằm gọn ở vành giữa</td>
+              <td>Phải: <code>U R U' R' U' F' U F</code><br />Trái: <code>U' L' U L U F U' F'</code></td>
+              <td>Màu trước của cạnh đã khớp tâm chưa? Cần đẩy ngược sang trái hay phải để nhường chỗ?</td>
+              <td>Nếu tầng <code>U</code> toàn cạnh Vàng mà tầng 2 vẫn sai, dùng công thức khe đó với 1 cạnh Vàng để đẩy
+                cạnh kẹt lên.</td>
+            </tr>
+            <tr>
+              <td><strong>4a. Dấu thập Vàng</strong></td>
+              <td>Tạo hình dấu thập Vàng ở mặt trên <code>U</code></td>
+              <td><code>F R U R' U' F'</code></td>
+              <td>Chữ L đã đặt ở góc <strong>9h–12h</strong> chưa? Thanh thẳng đã đặt nằm <strong>ngang (9h–3h)</strong>
+                chưa?</td>
+              <td>Nếu đang ở trạng thái <em>Chấm</em>, xoay 1 lần từ bất kỳ mặt bên nào để lên <em>Chữ L</em> rồi xoay
+                tiếp.</td>
+            </tr>
+            <tr>
+              <td><strong>4b-1. Đúng tâm 4 cạnh</strong></td>
+              <td>4 cạnh tầng trên khớp đúng 4 tâm mặt bên</td>
+              <td><code>R U R' U R U2 R' U</code></td>
+              <td>Đã xoay <code>U</code> để đặt 2 cạnh khớp tâm ở mặt <strong>Sau &amp; Phải</strong> chưa?</td>
+              <td>Nếu 2 cạnh khớp nằm đối diện nhau, chạy công thức 1 lần từ góc bất kỳ rồi xoay <code>U</code> tìm lại
+                2 cạnh kề.</td>
+            </tr>
+            <tr>
+              <td><strong>4b-2. Đúng chỗ 4 góc</strong></td>
+              <td>4 góc tầng trên nằm đúng giao điểm 3 tâm</td>
+              <td><code>U R U' L' U R' U' L</code></td>
+              <td>Đã giữ 1 góc đúng vị trí ở góc <strong>Trên–Trước–Phải</strong> chưa?</td>
+              <td>Nếu chưa có góc nào đúng vị trí, chạy công thức 1 lần từ góc bất kỳ để tạo ra ít nhất 1 góc đúng.</td>
+            </tr>
+            <tr>
+              <td><strong>4c. Lật góc tầng cuối</strong></td>
+              <td>Lật toàn bộ mặt Vàng lên trên để hoàn tất khối</td>
+              <td><code>R' D' R D</code></td>
+              <td>Đã cố định hướng khối và <strong>chỉ xoay <code>U</code></strong> để đưa góc tiếp theo vào góc
+                trên-phải chưa?</td>
+              <td>Không dừng giữa chừng khi 2 tầng dưới bị rối — nhớ hoàn thành đủ bước <code>D</code> cuối mỗi chu kỳ.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="diagram-box"
+        style="margin-top:22px; margin-bottom:0; background:linear-gradient(135deg, #fffbeb 0%, #eff6ff 100%); border:2px solid #93c5fd;">
+        <div class="diagram-header" style="margin-bottom:14px;">
+          <div class="diagram-title" style="font-size:17px; color:#1e3a8a;">★ 3 Nguyên tắc vàng khi suy luận</div>
+          <span class="formula-pill">Nhớ 3 quy tắc này để không bao giờ rối khối</span>
+        </div>
+        <div class="grid-3">
+          <div class="card card-left" style="background:#ffffff; border-top:4px solid #1d4ed8;">
+            <div style="display:flex; align-items:center; gap:8px; margin-bottom:6px;">
+              <span
+                style="display:inline-flex; align-items:center; justify-content:center; width:24px; height:24px; border-radius:999px; background:#1d4ed8; color:#fff; font-weight:700; font-size:13px;">1</span>
+              <h4 style="margin:0;">Giấu mảnh đã giải</h4>
+            </div>
+            <p>
+              Trước khi xoay một mặt cắt ngang qua mảnh đã đúng, hãy xoay mặt khác để <strong>đưa mảnh đó ra vùng an
+                toàn</strong> rồi mới thao tác và trả về.
+            </p>
+          </div>
+          <div class="card card-left" style="background:#ffffff; border-top:4px solid #b45309;">
+            <div style="display:flex; align-items:center; gap:8px; margin-bottom:6px;">
+              <span
+                style="display:inline-flex; align-items:center; justify-content:center; width:24px; height:24px; border-radius:999px; background:#b45309; color:#fff; font-weight:700; font-size:13px;">2</span>
+              <h4 style="margin:0;">Hoàn thành trọn vẹn chu kỳ</h4>
+            </div>
+            <p>
+              Không dừng giữa chừng khi thấy khối hơi rối — đặc biệt <strong>không bỏ quên</strong> <code>U'</code> cuối
+              của <code>R U R' U'</code> hay <code>D</code> cuối của <code>R' D' R D</code>.
+            </p>
+          </div>
+          <div class="card card-left" style="background:#ffffff; border-top:4px solid #0f766e;">
+            <div style="display:flex; align-items:center; gap:8px; margin-bottom:6px;">
+              <span
+                style="display:inline-flex; align-items:center; justify-content:center; width:24px; height:24px; border-radius:999px; background:#0f766e; color:#fff; font-weight:700; font-size:13px;">3</span>
+              <h4 style="margin:0;">Cố định hướng cầm khối</h4>
+            </div>
+            <p>
+              Khi xử lý tầng cuối (nhất là bước lật góc), giữ nguyên mặt Trước không đổi; muốn chuyển sang góc khác thì
+              <strong>chỉ xoay mặt <code>U</code></strong>.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  </div>
+
+  <footer>
+    Tài liệu minh họa SVG trực quan giải Rubik 3x3 theo tư duy cấu trúc &amp; suy luận chuyển động.
+  </footer>
+
+
+  <script src="./js/core/cube_engine.js"></script>
+  <script src="./js/ui/svg_iso.js"></script>
+  <script src="./js/ui/sidebar_nav.js"></script>
+  <script>
+    renderIntroSVGs();
+    renderStepSVGs();
+
+    const guideDemoModal = document.createElement('div');
+    guideDemoModal.className = 'demo-modal-backdrop';
+    guideDemoModal.setAttribute('role', 'dialog');
+    guideDemoModal.setAttribute('aria-modal', 'true');
+    guideDemoModal.innerHTML = `
+      <div class="demo-modal-dialog">
+        <div class="demo-embed-bar">
+          <span id="guide-demo-modal-title">Demo 3D</span>
+          <button type="button" class="demo-close-btn" id="guide-demo-modal-close">✕ Đóng</button>
+        </div>
+        <iframe class="demo-iframe" id="guide-demo-modal-iframe" title="Demo 3D"></iframe>
+      </div>`;
+    document.body.appendChild(guideDemoModal);
+
+    const guideDemoTitle = document.getElementById('guide-demo-modal-title');
+    const guideDemoIframe = document.getElementById('guide-demo-modal-iframe');
+    const closeGuideDemo = () => {
+      guideDemoModal.classList.remove('open');
+      if (guideDemoIframe) guideDemoIframe.src = 'about:blank';
+    };
+    document.getElementById('guide-demo-modal-close')?.addEventListener('click', closeGuideDemo);
+    guideDemoModal.addEventListener('click', event => {
+      if (event.target === guideDemoModal) closeGuideDemo();
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && guideDemoModal.classList.contains('open')) closeGuideDemo();
+    });
+
+    document.querySelectorAll('.guide-demo-btn').forEach(button => {
+      button.addEventListener('click', () => {
+        const scramble = button.dataset.scramble || '';
+        const method = button.dataset.method || 'lbl';
+        const preset = button.dataset.preset || '';
+        const moves = button.dataset.moves || '';
+        const highlight = button.dataset.highlight || '';
+        const title = button.dataset.title || 'Demo giải khối 3D';
+        const params = new URLSearchParams({
+          embed: '1',
+          demo: '1',
+          mode: 'solve',
+          method,
+          title
+        });
+        if (preset) {
+          params.set('preset', preset);
+          params.set('moves', moves);
+          params.set('highlight', highlight);
+        } else if (scramble) {
+          params.set('scramble', scramble);
+        }
+        const url = `./sim3d/rubik_3d_simulator_solver.html?${params.toString()}`;
+        if (guideDemoTitle) guideDemoTitle.textContent = title;
+        if (guideDemoIframe) guideDemoIframe.src = url;
+        guideDemoModal.classList.add('open');
+      });
+    });
+    window.addEventListener('message', e => {
+      if (e.data && e.data.type === 'rubik-sim3d-height' && typeof e.data.height === 'number') {
+        const fr = document.getElementById('sim3d-embed-iframe');
+        if (fr) fr.style.height = Math.max(420, e.data.height) + 'px';
+      }
+    });
+  </script>
+</body>
+</html>

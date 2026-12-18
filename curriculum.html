@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Giáo trình Rubik 3×3 — Từ Beginner đến Speedcubing</title>
+<link rel="stylesheet" href="./css/common.css" />
+<link rel="stylesheet" href="./css/curriculum.css" />
+</head>
+<body>
+<header>
+ <div class="hero">
+  <div class="eyebrow">Rubik 3×3 · Tài liệu tự học</div>
+  <h1>Từ Beginner đến<br>Speedcubing</h1>
+  <p class="lead">Giáo trình thực hành Rubik 3×3 theo từng tầng, đi từ LBL dễ tiếp cận đến các phương pháp CFOP, Roux, ZZ và Petrus. Có ký hiệu chuẩn, công thức, sơ đồ SVG tự vẽ, cách nhận diện trường hợp và kế hoạch luyện tập.</p>
+  <div class="pills"><span class="pill">LBL / Layer-by-Layer</span><span class="pill">CFOP</span><span class="pill">Roux</span><span class="pill">ZZ</span><span class="pill">Petrus</span><span class="pill">SVG đồng bộ</span><a class="pill" href="./guide.html" style="background:#facc15;color:#0f172a;border-color:#fde047;text-decoration:none;font-weight:700">Mở mô phỏng &amp; giải 3D ↗</a></div>
+ </div>
+</header>
+<div class="nav-dock">
+ <div class="nav-dock-inner">
+  <div class="nav-pill">
+   <button type="button" class="icon-btn" id="toggle-sidebar-btn" title="Ẩn / Hiện menu" aria-label="Ẩn / Hiện menu">✕</button>
+   <span class="nav-sep"></span>
+   <a class="icon-btn disabled" title="Trước (Prev)" aria-label="Trước" aria-disabled="true">◀</a>
+   <a class="icon-btn" href="./index.html" title="Trang chủ (Home)" aria-label="Trang chủ">⌂</a>
+   <a class="icon-btn" href="./guide.html" title="Tiếp: Hướng dẫn (Next)" aria-label="Tiếp">▶</a>
+  </div>
+ </div>
+</div>
+<div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+<div class="app-shell">
+<nav class="side-nav" id="app-sidebar" aria-label="Mục lục tài liệu">
+ <div class="side-nav-title">Mục lục tài liệu</div>
+ <a href="#start">1. Bắt đầu & cấu tạo</a><a href="#diagram-notes">Quy ước hình</a><a href="#notation">2. Ký hiệu xoay</a>
+ <a href="#lbl">3. LBL từng bước</a><a href="#cross">4. Cross</a><a href="#corners">5. Góc tầng 1</a>
+ <a href="#middle">6. Tầng giữa</a><a href="#oll">7. OLL tầng cuối</a><a href="#pll">8. PLL tầng cuối</a>
+ <a href="#cfop">9. CFOP</a><a href="#roux">10. Roux</a><a href="#zz">11. ZZ</a><a href="#petrus">12. Petrus</a>
+ <a href="#training">13. Lộ trình luyện tập</a><a href="#practice">14. Bài tập & kiểm tra</a><a href="#troubleshoot">15. Lỗi thường gặp</a><a href="#appendix">Phụ lục công thức</a>
+</nav>
+<main class="app-content">
+<article>
+<section id="start">
+ <h2>1. Bắt đầu: hiểu khối Rubik</h2>
+ <div class="card">
+  <p>Rubik 3×3 có 6 mặt, 6 viên tâm, 12 viên cạnh và 8 viên góc. Tâm xác định màu của mỗi mặt và không đổi vị trí tương đối với nhau; cạnh có 2 màu, góc có 3 màu.</p>
+  <div class="grid">
+   <div class="card"><h3>Center — tâm</h3><p>1 màu. Dùng để xác định mặt cần giải.</p></div>
+   <div class="card"><h3>Edge — cạnh</h3><p>2 màu. Nằm giữa hai góc.</p></div>
+   <div class="card"><h3>Corner — góc</h3><p>3 màu. Nằm tại giao điểm ba mặt.</p></div>
+  </div>
+ </div>
+ <div class="callout"><b>Nguyên tắc quan trọng:</b> Không giải từng mặt riêng biệt. Hãy ghép đúng viên cạnh/góc theo màu của các tâm; một mặt hoàn chỉnh nhưng các cạnh bên sai màu vẫn chưa phải trạng thái giải đúng.</div>
+ <h3>Quy ước màu trong giáo trình</h3>
+ <div class="legend">
+  <span><i class="swatch" style="background:#fff"></i>Trắng</span><span><i class="swatch" style="background:#facc15"></i>Vàng</span><span><i class="swatch" style="background:#22c55e"></i>Xanh lá</span><span><i class="swatch" style="background:#2563eb"></i>Xanh dương</span><span><i class="swatch" style="background:#ef4444"></i>Đỏ</span><span><i class="swatch" style="background:#f97316"></i>Cam</span>
+ </div>
+ <p class="small">Sơ đồ minh họa dùng trắng ở dưới, vàng ở trên khi giải tầng cuối; các màu cạnh bên có thể thay đổi theo bộ Rubik. Hãy luôn dựa vào màu tâm thực tế của khối bạn.</p>
+<div id="curr-svg-pieces" style="margin:14px 0;"></div>
+</section>
+
+<section id="notation">
+ <h2>2. Ký hiệu xoay chuẩn</h2>
+ <p>Mỗi chữ chỉ một mặt nhìn trực diện vào mặt đó. Một lượt xoay là 90° theo chiều kim đồng hồ khi nhìn thẳng vào mặt đang xoay.</p>
+ <table><thead><tr><th>Ký hiệu</th><th>Ý nghĩa</th><th>Ghi nhớ</th></tr></thead><tbody>
+ <tr><td><code>R</code> / <code>R'</code></td><td>Mặt phải / ngược chiều kim đồng hồ</td><td>Right</td></tr>
+ <tr><td><code>L</code> / <code>L'</code></td><td>Mặt trái / ngược chiều</td><td>Left</td></tr>
+ <tr><td><code>U</code> / <code>U'</code></td><td>Mặt trên / ngược chiều</td><td>Up</td></tr>
+ <tr><td><code>D</code> / <code>D'</code></td><td>Mặt dưới / ngược chiều</td><td>Down</td></tr>
+ <tr><td><code>F</code> / <code>F'</code></td><td>Mặt trước / ngược chiều</td><td>Front</td></tr>
+ <tr><td><code>B</code> / <code>B'</code></td><td>Mặt sau / ngược chiều</td><td>Back</td></tr>
+ <tr><td><code>R2</code>, <code>U2</code></td><td>Xoay 180°</td><td>Không cần phân biệt chiều</td></tr>
+ <tr><td><code>M</code>, <code>E</code>, <code>S</code></td><td>Lớp giữa theo trục tương ứng</td><td>Dùng nhiều trong PLL và Roux</td></tr>
+ <tr><td><code>x</code>, <code>y</code>, <code>z</code></td><td>Quay toàn bộ khối theo trục R, U, F</td><td>Không phải xoay một mặt</td></tr>
+ </tbody></table>
+ <div class="callout warning"><b>Lưu ý:</b> Dấu phẩy (') luôn có nghĩa ngược chiều kim đồng hồ khi nhìn trực diện vào chính mặt đó. Đừng suy luận chiều xoay từ góc nhìn cố định phía trước.</div>
+<div id="curr-svg-notation" style="margin:14px 0;"></div>
+ <h3>Hai công thức nền tảng</h3>
+ <p><span class="alg">R U R' U'</span> — thường gọi là Sexy Move.</p>
+ <p><span class="alg">R' D' R D</span> — chuỗi xoay dùng trong phương pháp xoay góc LBL; cần làm đúng quy trình ở mục 7.2.</p>
+</section>
+
+<section id="lbl">
+ <h2>3. Phương pháp LBL — Layer By Layer</h2>
+ <p>LBL giải lần lượt tầng 1, tầng 2 rồi tầng cuối. Đây là phương pháp nên học đầu tiên vì ít công thức, dễ quan sát và giúp hiểu cấu trúc khối.</p>
+ <ol class="steps">
+  <li><b>Tạo dấu cộng trắng:</b> ghép 4 cạnh trắng quanh tâm trắng và khớp màu cạnh bên với tâm bên.</li>
+  <li><b>Hoàn thành 4 góc trắng:</b> đặt đúng từng góc vào vị trí giữa ba tâm tương ứng.</li>
+  <li><b>Hoàn thành tầng giữa:</b> đưa 4 cạnh không có màu vàng vào đúng khe.</li>
+  <li><b>Tạo dấu cộng vàng:</b> định hướng 4 cạnh vàng ở mặt trên.</li>
+  <li><b>Định hướng góc vàng:</b> làm mặt trên thành màu vàng hoàn chỉnh.</li>
+  <li><b>Hoán vị góc vàng:</b> đưa các góc về đúng vị trí.</li>
+  <li><b>Hoán vị cạnh vàng:</b> đưa 4 cạnh tầng cuối về đúng vị trí để hoàn tất.</li>
+ </ol>
+ <div class="flowline"><span class="flowstep">Cross trắng</span><span class="arrow">→</span><span class="flowstep">Góc trắng</span><span class="arrow">→</span><span class="flowstep">Tầng giữa</span><span class="arrow">→</span><span class="flowstep">OLL</span><span class="arrow">→</span><span class="flowstep">PLL</span></div>
+ <div class="callout success">Trong LBL, sau mỗi bước hãy kiểm tra cả mặt trên/dưới lẫn màu ở các mặt bên. Không chuyển bước chỉ vì một mặt trông đã đúng.</div>
+ <div class="example-box">
+  <span class="example-tag">Ví dụ LBL trọn khối (7 bước)</span>
+  <p><b>Scramble mẫu:</b> <span class="alg">R U F' L2 D B'</span></p>
+  <p><b>Cách giải:</b> Hệ thống tách thành 7 giai đoạn rõ ràng: Cross trắng → 4 góc tầng 1 → 4 cạnh tầng 2 → Dấu thập vàng → Đúng tâm cạnh → Đúng chỗ góc → Lật góc.</p>
+  <div id="curr-example-lbl" class="example-illustration" aria-label="Trạng thái scramble ví dụ LBL"></div>
+  <div class="demo-actions">
+   <button type="button" class="demo-btn" data-scramble="R U F' L2 D B'" data-method="lbl" data-title="Phương pháp LBL · Giải trọn khối 7 bước">Demo</button>
+  </div>
+ </div>
+</section>
+
+<section id="cross">
+ <h2>4. Bước 1 — Tạo dấu cộng trắng (White Cross)</h2>
+ <p>Mục tiêu: bốn cạnh trắng tạo thành dấu cộng quanh tâm trắng. Đồng thời màu cạnh còn lại phải trùng với tâm ở mặt bên tương ứng.</p>
+ <div id="curr-svg-cross" style="margin:14px 0;"></div>
+ <h3>Cách làm cho người mới</h3>
+ <ol>
+  <li>Đưa bốn cạnh trắng lên tầng trên hoặc tầng dưới sao cho dễ quan sát.</li>
+  <li>Đưa từng cạnh trắng về cạnh tâm trắng. Nếu cạnh đang ở tầng giữa, dùng một lượt xoay mặt để đưa nó ra vị trí thuận tiện.</li>
+  <li>Trước khi đưa cạnh xuống mặt trắng, xoay tầng trên để màu bên cạnh khớp với tâm bên.</li>
+  <li>Xoay mặt bên 180° (ví dụ <code>F2</code>) để đưa cạnh về mặt trắng mà không phá các cạnh đã hoàn thành nếu vị trí phù hợp.</li>
+ </ol>
+ <div class="callout warning"><b>Không có một công thức cố định cho mọi trạng thái Cross.</b> Hãy học cách ghép cạnh theo tâm. Khi đã quen, thử giải dấu cộng trong tối đa 8 bước xoay mặt (HTM) và không xoay khối tùy tiện.</div>
+ <h3>Tự kiểm tra</h3>
+ <p>Nhìn mặt trắng thấy dấu cộng; nhìn quanh bốn mặt bên, mỗi cạnh trắng có màu thứ hai trùng tâm tương ứng. Nếu một cạnh trắng đúng mặt nhưng màu bên lệch, Cross chưa đúng.</p>
+</section>
+
+<section id="corners">
+ <h2>5. Bước 2 — Hoàn thành bốn góc trắng</h2>
+ <p>Giữ mặt trắng ở dưới. Tìm góc có màu trắng ở tầng trên, xác định khe đích bằng hai màu còn lại, rồi đặt góc ngay phía trên khe đó.</p>
+ <div class="card">
+  <h3>Trường hợp A: góc nằm ở tầng trên, trắng hướng sang bên</h3>
+  <p>Đặt khe đích ở trước-phải (DFR), đưa đúng góc lên ngay phía trên khe tại UFR. Giữ nguyên hướng cầm khối. Dùng <span class="alg">R U R' U'</span> theo hướng sticker trắng:</p>
+  <table><thead><tr><th>Sticker trắng đang hướng</th><th>Cách lặp cơ bản</th><th>Cách tối ưu (nâng cao nhẹ)</th></tr></thead><tbody><tr><td>Sang phải (R)</td><td>1× <code>R U R' U'</code> (4 bước)</td><td><code>R U R'</code> (3 bước)</td></tr><tr><td>Hướng lên (U)</td><td>3× <code>R U R' U'</code> (12 bước)</td><td><code>R U2 R' U' R U R'</code> (7 bước)</td></tr><tr><td>Ra trước (F)</td><td>5× <code>R U R' U'</code> (20 bước)</td><td><code>U R U' R'</code> (4 bước)</td></tr></tbody></table>
+  <p>Hoàn tất trọn chuỗi lặp, không xoay toàn khối giữa chừng. Kiểm tra góc nằm đúng khe và sticker trắng hướng xuống.</p>
+  <h3>Góc đang ở tầng dưới nhưng sai khe hoặc bị xoay</h3>
+  <p>Đưa góc lỗi về khe trước-phải, thực hiện <span class="alg">R U R'</span> một lần để đưa góc lên tầng trên. Sau đó xoay U để đưa nó lên trên khe đích và giải như bình thường.</p>
+ </div>
+ <div class="callout warning"><b>Tránh học vẹt số lần lặp.</b> Tư thế góc và vị trí khe quyết định chuỗi thao tác. Sau mỗi chuỗi, kiểm tra góc có thực sự vào đúng khe hay chưa.</div>
+ <div id="curr-svg-corners" style="margin:14px 0;"></div>
+ <h3>Kiểm tra tầng 1</h3>
+ <ul><li>Mặt trắng hoàn chỉnh.</li><li>Bốn hàng dưới của các mặt bên tạo thành một tầng màu đúng.</li><li>Không có góc trắng nằm sai vị trí dù mặt trắng nhìn có vẻ đủ màu.</li></ul>
+</section>
+
+<section id="middle">
+ <h2>6. Bước 3 — Giải tầng giữa (Middle Layer)</h2>
+ <p>Giữ trắng dưới, vàng trên. Tìm cạnh ở tầng trên <b>không có màu vàng</b>. Xoay U để màu hướng về phía trước trùng tâm trước, sau đó xác định cạnh cần đi sang trái hay phải.</p>
+ <div class="grid">
+  <div class="card">
+   <h3>Cạnh đi sang phải</h3>
+   <p><span class="alg">U R U' R' U' F' U F</span></p>
+   <p class="small">Đặt mặt có màu khớp tâm ở phía trước; cạnh đích nằm ở khe trước-phải.</p>
+  </div>
+  <div class="card">
+   <h3>Cạnh đi sang trái</h3>
+   <p><span class="alg">U' L' U L U F U' F'</span></p>
+   <p class="small">Đặt mặt có màu khớp tâm ở phía trước; cạnh đích nằm ở khe trước-trái.</p>
+  </div>
+ </div>
+ <div id="curr-svg-middle" style="margin:14px 0;"></div>
+ <figure class="svg-figure"><div class="svg-frame"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 245" role="img" aria-label="Phân đoạn hai công thức chèn cạnh trái phải"><defs><marker id="inline2-arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6" fill="#1d4ed8"/></marker><marker id="inline2-arr2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6" fill="#7c3aed"/></marker></defs><text x="280" y="23" font-family="Arial,sans-serif" font-size="13" font-weight="600" text-anchor="middle" fill="#0f172a">CHÈN CẠNH TẦNG GIỮA · TÁCH THÀNH HAI NHỊP</text><text x="42" y="72" font-family="Arial,sans-serif" font-size="11" font-weight="600" text-anchor="start" fill="#15803d">PHẢI</text><rect x="110" y="50" width="175" height="37" rx="7" fill="#eff6ff" stroke="#93c5fd" stroke-width="1"/><text x="197" y="73" font-family="Arial,sans-serif" font-size="13" font-weight="600" text-anchor="middle" fill="#1d4ed8">U R U′ R′</text><path d="M292 68 L335 68" fill="none" stroke="#1d4ed8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#inline2-arr)"/><rect x="345" y="50" width="175" height="37" rx="7" fill="#eff6ff" stroke="#93c5fd" stroke-width="1"/><text x="432" y="73" font-family="Arial,sans-serif" font-size="13" font-weight="600" text-anchor="middle" fill="#1d4ed8">U′ F′ U F</text><text x="432" y="104" font-family="Arial,sans-serif" font-size="9" font-weight="600" text-anchor="middle" fill="#475569">Mở khe → chèn cạnh</text><text x="42" y="162" font-family="Arial,sans-serif" font-size="11" font-weight="600" text-anchor="start" fill="#15803d">TRÁI</text><rect x="110" y="140" width="175" height="37" rx="7" fill="#eff6ff" stroke="#93c5fd" stroke-width="1"/><text x="197" y="163" font-family="Arial,sans-serif" font-size="13" font-weight="600" text-anchor="middle" fill="#1d4ed8">U′ L′ U L</text><path d="M292 158 L335 158" fill="none" stroke="#1d4ed8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#inline2-arr)"/><rect x="345" y="140" width="175" height="37" rx="7" fill="#eff6ff" stroke="#93c5fd" stroke-width="1"/><text x="432" y="163" font-family="Arial,sans-serif" font-size="13" font-weight="600" text-anchor="middle" fill="#1d4ed8">U F U′ F′</text><text x="432" y="194" font-family="Arial,sans-serif" font-size="9" font-weight="600" text-anchor="middle" fill="#475569">Mở khe → chèn cạnh</text></svg></div><figcaption><b>LBL-04B · Chia công thức chèn cạnh</b><span>Mỗi công thức gồm nhịp mở/chuyển khe và nhịp đẩy cạnh vào slot.</span></figcaption></figure>
+ <h3>Nhận diện hướng</h3>
+ <ol>
+  <li>Đọc hai màu của cạnh tầng trên.</li><li>Đưa màu mặt trước trùng tâm trước bằng U/U'.</li>
+  <li>Màu còn lại trùng tâm bên phải → dùng công thức phải. Trùng tâm bên trái → dùng công thức trái.</li>
+ </ol>
+ <h3>Nếu cạnh tầng giữa đang sai vị trí</h3>
+ <p>Dùng một trong hai công thức trên để đẩy cạnh sai lên tầng trên. Sau đó xác định lại cạnh và chèn đúng như bình thường.</p>
+ <div class="callout success">Hoàn tất tầng 2 khi hai tầng dưới đều đúng ở cả bốn mặt bên, không chỉ hai mặt trước/sau.</div>
+</section>
+
+<section id="oll">
+ <h2>7. Bước 4–5 — Định hướng tầng cuối (OLL cơ bản)</h2>
+ <p>OLL (Orientation of the Last Layer) là làm cho toàn bộ sticker mặt trên có màu vàng. Với LBL beginner, chia thành hai phần: tạo Cross vàng rồi định hướng góc.</p>
+ <h3>7.1 Tạo Yellow Cross</h3>
+ <p>Dùng công thức <span class="alg">F R U R' U' F'</span>. Chỉ xét bốn cạnh vàng, chưa cần quan tâm góc vàng.</p>
+ <div id="curr-svg-oll" style="margin:14px 0;"></div>
+ <figure class="svg-figure"><div class="svg-frame"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 230" role="img" aria-label="Phân đoạn công thức Yellow Cross"><defs><marker id="inline3-arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6" fill="#1d4ed8"/></marker><marker id="inline3-arr2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6" fill="#7c3aed"/></marker></defs><text x="350" y="24" font-family="Arial,sans-serif" font-size="14" font-weight="600" text-anchor="middle" fill="#0f172a">YELLOW CROSS · F R U R′ U′ F′</text><circle cx="95" cy="70" r="24" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/><text x="95" y="78" font-family="Arial,sans-serif" font-size="20" font-weight="600" text-anchor="middle" fill="#1d4ed8">1</text><text x="95" y="120" font-family="Arial,sans-serif" font-size="11" font-weight="600" text-anchor="middle" fill="#0f172a">MỞ MẶT TRƯỚC</text><rect x="25" y="137" width="140" height="42" rx="7" fill="#eff6ff" stroke="#93c5fd" stroke-width="1"/><text x="95" y="163" font-family="Arial,sans-serif" font-size="13" font-weight="600" text-anchor="middle" fill="#1d4ed8">F</text><text x="95" y="203" font-family="Arial,sans-serif" font-size="10" font-weight="600" text-anchor="middle" fill="#475569">Mở lớp F</text><path d="M172 90 L243 90" fill="none" stroke="#1d4ed8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#inline3-arr)"/><circle cx="325" cy="70" r="24" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/><text x="325" y="78" font-family="Arial,sans-serif" font-size="20" font-weight="600" text-anchor="middle" fill="#1d4ed8">2</text><text x="325" y="120" font-family="Arial,sans-serif" font-size="11" font-weight="600" text-anchor="middle" fill="#0f172a">TRIGGER Ở GIỮA</text><rect x="255" y="137" width="140" height="42" rx="7" fill="#eff6ff" stroke="#93c5fd" stroke-width="1"/><text x="325" y="163" font-family="Arial,sans-serif" font-size="13" font-weight="600" text-anchor="middle" fill="#1d4ed8">R U R′ U′</text><text x="325" y="203" font-family="Arial,sans-serif" font-size="10" font-weight="600" text-anchor="middle" fill="#475569">Đảo hướng các cạnh trên</text><path d="M402 90 L473 90" fill="none" stroke="#1d4ed8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#inline3-arr)"/><circle cx="555" cy="70" r="24" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/><text x="555" y="78" font-family="Arial,sans-serif" font-size="20" font-weight="600" text-anchor="middle" fill="#1d4ed8">3</text><text x="555" y="120" font-family="Arial,sans-serif" font-size="11" font-weight="600" text-anchor="middle" fill="#0f172a">ĐÓNG MẶT TRƯỚC</text><rect x="485" y="137" width="140" height="42" rx="7" fill="#eff6ff" stroke="#93c5fd" stroke-width="1"/><text x="555" y="163" font-family="Arial,sans-serif" font-size="13" font-weight="600" text-anchor="middle" fill="#1d4ed8">F′</text><text x="555" y="203" font-family="Arial,sans-serif" font-size="10" font-weight="600" text-anchor="middle" fill="#475569">Khôi phục mặt F</text></svg></div><figcaption><b>LBL-05B · Tách công thức Yellow Cross</b><span>F mở mặt trước → R U R′ U′ trigger → F′ đóng lại.</span></figcaption></figure>
+ <h4>Đặt hướng trước khi thực hiện</h4>
+ <ul>
+  <li><b>Dot:</b> có thể bắt đầu ở bất kỳ hướng nào. Thực hiện công thức một lần để ra hình L, sau đó căn L và tiếp tục.</li>
+  <li><b>L:</b> xoay U để hai cạnh vàng nằm ở phía sau và bên trái (góc L sau-trái), rồi thực hiện công thức một lần.</li>
+  <li><b>Line:</b> giữ đường vàng nằm ngang trái-phải, rồi thực hiện công thức một lần để thành Cross.</li>
+  <li><b>Cross:</b> dừng bước này.</li>
+ </ul>
+ <p class="muted small">Một dot có thể cần tối đa ba lần chạy công thức tổng cộng (Dot → L → Line → Cross). Sau mỗi lần, quan sát lại và căn U theo hình mới. Không xoay toàn bộ khối giữa chừng.</p>
+ <h3>7.2 Định hướng bốn góc vàng — cách beginner</h3>
+ <p>Đặt một góc chưa có sticker vàng hướng lên tại vị trí trên-trước-phải (UFR). Giữ nguyên hướng cầm khối, lặp:</p>
+ <p><span class="alg">R' D' R D</span></p>
+ <p>lặp đến khi sticker vàng của góc đó hướng lên. Sau đó chỉ xoay tầng trên <code>U</code> để đưa góc chưa định hướng tiếp theo vào UFR và làm tương tự.</p>
+ <div id="curr-svg-oll-twist" style="margin:14px 0;"></div>
+ 
+ <div class="callout warning"><b>Rất quan trọng:</b> Trong quá trình lặp, các tầng dưới trông có thể bị xáo trộn tạm thời. Không xoay toàn bộ khối và không dừng giữa chừng trong một chuỗi. Sau khi xử lý đủ bốn góc, tầng dưới sẽ trở lại đúng nếu thao tác được thực hiện chuẩn.</div>
+ <p>Đây là kỹ thuật định hướng góc dành cho beginner, không phải công thức OLL tốc độ. Khi sticker vàng của cả bốn góc đã hướng lên, mặt trên sẽ hoàn toàn vàng.</p>
+ <h3>7.3 Nâng cấp lên 2-Look OLL (7 công thức OCLL sau khi có dấu thập vàng)</h3>
+ <p class="small">Sau khi đã thành thạo <code>R' D' R D</code>, bạn có thể học 7 công thức dưới đây để lật toàn bộ 4 góc vàng chỉ trong 1 lần thay vì xoay từng góc:</p>
+ <table><thead><tr><th>Tên mẫu</th><th>Nhận diện nhanh</th><th>Công thức</th></tr></thead><tbody>
+  <tr><td><b>Sune (OLL 27)</b></td><td>1 góc vàng ở trước-trái (UFL), 3 góc còn lại hướng thuận chiều</td><td><code>R U R' U R U2 R'</code></td></tr>
+  <tr><td><b>Anti-Sune (OLL 26)</b></td><td>1 góc vàng ở sau-phải (UBR)</td><td><code>R U2 R' U' R U' R'</code></td></tr>
+  <tr><td><b>H / Cross (OLL 21)</b></td><td>0 góc vàng trên U, 2 cặp đèn pha đối diện (trước + sau)</td><td><code>R U R' U R U' R' U R U2 R'</code></td></tr>
+  <tr><td><b>Pi (OLL 22)</b></td><td>0 góc vàng trên U, đèn pha bên trái, 2 sticker tách bên phải</td><td><code>R U2 R2 U' R2 U' R2 U2 R</code></td></tr>
+  <tr><td><b>Headlights / U (OLL 23)</b></td><td>2 góc vàng phía sau, đèn pha hướng ra trước</td><td><code>R2 D R' U2 R D' R' U2 R'</code></td></tr>
+  <tr><td><b>T / Chameleon (OLL 24)</b></td><td>2 góc vàng bên phải, 2 sticker đối hướng trước/sau ở bên trái</td><td><code>L F R' F' L' F R F'</code></td></tr>
+  <tr><td><b>Bowtie / L (OLL 25)</b></td><td>2 góc vàng chéo nhau (UFL và UBR)</td><td><code>F R' F' L F R F' L'</code></td></tr>
+ </tbody></table>
+ <div class="example-box">
+  <span class="example-tag">Ví dụ OLL · Sune (R U R' U R U2 R')</span>
+  <p><b>Tình huống:</b> Đã có dấu thập vàng, còn 1 góc vàng hướng lên ở <code>UFL</code>. Áp dụng <b>Sune</b> để lật toàn bộ mặt vàng chỉ trong 7 bước.</p>
+  <div id="curr-example-sune" class="example-illustration" aria-label="Minh họa trước và sau Sune"></div>
+  <div class="demo-actions">
+   <button type="button" class="demo-btn" data-preset="curr-example-sune" data-moves="R,U,R',U,R,U2,R'" data-method="cfop" data-title="OLL · Demo Sune (R U R' U R U2 R')">Demo</button>
+  </div>
+ </div>
+</section>
+
+<section id="pll">
+ <h2>8. Bước 6–7 — Hoán vị tầng cuối (PLL cơ bản)</h2>
+ <p>PLL (Permutation of the Last Layer) đưa các mảnh đã đúng hướng về đúng vị trí. Với beginner, có thể dùng cách nhận diện một nhóm góc/cạnh đúng rồi áp dụng công thức hoán vị đơn giản.</p>
+ <h3>8.1 Hoán vị góc: nhận diện góc đúng vị trí</h3>
+ <p>Một góc đúng vị trí khi ba màu của nó trùng với ba tâm xung quanh. Xoay U để đưa góc đúng đó về <b>UFR — trên, trước, phải</b> làm mốc.</p>
+ <p>Với trường hợp chỉ còn ba góc trên sai vị trí, dùng phép 3-cycle dưới đây. Chuỗi setup U ... U' giữ góc mốc ở UFR; các cạnh và hướng vàng được giữ nguyên.</p>
+ <p><span class="alg">U R' F R' B2 R F' R' B2 R2 U'</span></p>
+ <div id="curr-svg-pll-corners" class="example-illustration" aria-label="Khối đầy đủ trước và sau hoán vị góc"></div>
+ <div class="demo-actions"><button type="button" class="demo-btn" data-preset="curr-pll-corners" data-moves="U,R',F,R',B2,R,F',R',B2,R2,U'" data-method="cfop" data-title="PLL · Hoán vị ba góc với UFR làm mốc">Demo</button></div>
+ <div class="callout warning">Nếu bạn mới học, hãy ưu tiên hoàn tất bằng cách học nhận diện chu trình góc và tập từng trường hợp với một khối đã giải. Thuật toán PLL có nhiều biến thể setup; không nên áp dụng công thức khi chưa xác định góc nào cần đổi chỗ.</div>
+ <h3>8.2 Hoán vị cạnh: dùng Ua/Ub khi ba cạnh cần xoay vòng</h3>
+ <p>Hai công thức dưới đây là các biến thể U-perm phổ biến; giữ mặt vàng trên, xác định cạnh đã đúng làm mốc và căn chỉnh U trước khi thực hiện.</p>
+ <div id="curr-svg-pll" style="margin:14px 0;"></div>
+ <div class="grid">
+  <div class="card"><h4>Ua-perm</h4><p><span class="alg">R U' R U R U R U' R' U' R2</span></p><p class="small">Hoán vị ba cạnh tầng cuối theo một chiều.</p></div>
+  <div class="card"><h4>Ub-perm</h4><p><span class="alg">R2 U R U R' U' R' U' R' U R'</span></p><p class="small">Hoán vị ba cạnh tầng cuối theo chiều ngược lại.</p></div>
+ </div>
+ 
+ <p><b>Căn chỉnh trước khi chạy:</b> nếu có một cạnh đúng vị trí, xoay cả khối để cạnh đó nằm phía sau (BACK). Nhìn cạnh phía trước: nó cần sang trái thì dùng Ua; cần sang phải thì dùng Ub. Nếu không có cạnh nào đúng, chạy một trong hai thuật toán một lần để tạo trường hợp có một cạnh đúng, rồi nhận diện lại.</p>
+ <h3>8.3 Các PLL đặc biệt và bước đệm 2-Look PLL</h3>
+ <div class="grid">
+  <div class="card"><h4>H-perm</h4><p><span class="alg">M2 U M2 U2 M2 U M2</span></p><p class="small">Đổi chỗ hai cặp cạnh đối diện; góc giữ nguyên. (Thuần R/U: <code>R2 U2 R U2 R2 U2 R2 U2 R U2 R2</code>)</p><div class="demo-actions"><button type="button" class="demo-btn" data-preset="curr-pll-h" data-moves="M2,U,M2,U2,M2,U,M2" data-method="cfop" data-title="PLL · H-perm (M-slice)">Demo</button></div></div>
+  <div class="card"><h4>Z-perm</h4><p><span class="alg">M2 U M2 U M' U2 M2 U2 M'</span></p><p class="small">Đổi chỗ hai cặp cạnh kề (UF↔UR, UL↔UB); góc giữ nguyên.</p><div class="demo-actions"><button type="button" class="demo-btn" data-preset="curr-pll-z" data-moves="M2,U,M2,U,M',U2,M2,U2,M'" data-method="cfop" data-title="PLL · Z-perm (M-slice)">Demo</button></div></div>
+  <div class="card"><h4>T-perm (đổi 2 góc kề)</h4><p><span class="alg">R U R' U' R' F R2 U' R' U' R U R' F'</span></p><p class="small">Đặt 2 góc cùng màu (đèn pha) bên trái (L), đổi 2 góc bên phải (R) và 2 cạnh trái-phải.</p></div>
+  <div class="card"><h4>Y-perm (đổi 2 góc chéo)</h4><p><span class="alg">F R U' R' U' R U R' F' R U R' U' R' F R F'</span></p><p class="small">Dùng khi không có cặp đèn pha nào; đổi 2 góc chéo nhau.</p></div>
+ </div>
+ <div class="callout">Để có cách giải LBL dễ học và ít nhầm, hãy luyện riêng bước nhận diện và căn chỉnh U trước khi học nhiều PLL. Khi muốn tăng tốc, chuyển sang 2-look OLL + 2-look PLL của CFOP là bước tiếp theo hợp lý.</div>
+ <div class="example-box">
+  <span class="example-tag">Ví dụ thêm PLL · T-perm</span>
+  <p><b>Tình huống:</b> Đổi 2 góc kề bên phải và 2 cạnh trái-phải bằng <span class="alg">R U R' U' R' F R2 U' R' U' R U R' F'</span>.</p>
+  <div id="curr-example-pll-t" class="example-illustration" aria-label="Minh họa trước và sau T-perm"></div>
+  <div class="demo-actions">
+   <button type="button" class="demo-btn" data-preset="curr-pll-t" data-moves="R,U,R',U',R',F,R2,U',R',U',R,U,R',F'" data-method="cfop" data-title="PLL · Demo T-perm">Demo</button>
+  </div>
+ </div>
+</section>
+
+<section id="cfop">
+ <h2>9. CFOP — phương pháp speedcubing phổ biến</h2>
+ <p>CFOP gồm Cross, F2L, OLL, PLL. So với LBL, CFOP giải đồng thời góc và cạnh ở hai tầng đầu, sau đó xử lý tầng cuối bằng thuật toán.</p>
+ <div class="grid">
+  <div class="card"><h3>C — Cross</h3><p>Giải dấu cộng ở mặt dưới. Lập kế hoạch trước khi bắt đầu (inspection), giảm số bước và tránh xoay khối thừa.</p></div>
+  <div class="card"><h3>F2L</h3><p>Ghép một góc tầng 1 với cạnh tầng 2 thành một cặp, đưa cặp vào khe. Có 41 trường hợp cơ bản nếu tính cả trường hợp đã ghép.</p></div>
+  <div class="card"><h3>OLL</h3><p>Định hướng toàn bộ tầng cuối. Full OLL có 57 trường hợp, thường học sau khi thành thạo 2-look OLL.</p></div>
+  <div class="card"><h3>PLL</h3><p>Hoán vị tầng cuối. Full PLL có 21 trường hợp, gồm cả trường hợp đã giải.</p></div>
+ </div>
+ <div class="svg-pair"><figure class="svg-figure"><div class="svg-frame"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 225" role="img" aria-label="CFOP stages"><defs><marker id="cube12-arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6" fill="#1d4ed8"/></marker><marker id="cube12-arr2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6" fill="#7c3aed"/></marker></defs><circle cx="80" cy="75" r="36" fill="#eff6ff" stroke="#1d4ed8" stroke-width="3"/><text x="80" y="87" fill="#1d4ed8" font-size="34" text-anchor="middle" font-family="Arial, sans-serif" font-weight="600">C</text><text x="80" y="140" fill="#0f172a" font-size="14" text-anchor="middle" font-family="Arial, sans-serif" font-weight="600">CROSS</text><text x="80" y="162" fill="#475569" font-size="11" text-anchor="middle" font-family="Arial, sans-serif" font-weight="600">Dấu cộng</text><path d="M125 75 L190 75" fill="none" stroke="#1d4ed8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#cube12-arr)"/><circle cx="255" cy="75" r="36" fill="#eff6ff" stroke="#1d4ed8" stroke-width="3"/><text x="255" y="87" fill="#1d4ed8" font-size="34" text-anchor="middle" font-family="Arial, sans-serif" font-weight="600">F</text><text x="255" y="140" fill="#0f172a" font-size="14" text-anchor="middle" font-family="Arial, sans-serif" font-weight="600">F2L</text><text x="255" y="162" fill="#475569" font-size="11" text-anchor="middle" font-family="Arial, sans-serif" font-weight="600">Ghép cặp</text><path d="M300 75 L365 75" fill="none" stroke="#1d4ed8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#cube12-arr)"/><circle cx="430" cy="75" r="36" fill="#eff6ff" stroke="#1d4ed8" stroke-width="3"/><text x="430" y="87" fill="#1d4ed8" font-size="34" text-anchor="middle" font-family="Arial, sans-serif" font-weight="600">O</text><text x="430" y="140" fill="#0f172a" font-size="14" text-anchor="middle" font-family="Arial, sans-serif" font-weight="600">OLL</text><text x="430" y="162" fill="#475569" font-size="11" text-anchor="middle" font-family="Arial, sans-serif" font-weight="600">Định hướng</text><path d="M475 75 L540 75" fill="none" stroke="#1d4ed8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#cube12-arr)"/><circle cx="605" cy="75" r="36" fill="#eff6ff" stroke="#1d4ed8" stroke-width="3"/><text x="605" y="87" fill="#1d4ed8" font-size="34" text-anchor="middle" font-family="Arial, sans-serif" font-weight="600">P</text><text x="605" y="140" fill="#0f172a" font-size="14" text-anchor="middle" font-family="Arial, sans-serif" font-weight="600">PLL</text><text x="605" y="162" fill="#475569" font-size="11" text-anchor="middle" font-family="Arial, sans-serif" font-weight="600">Hoán vị</text><text x="360" y="205" fill="#475569" font-size="12" text-anchor="middle" font-family="Arial, sans-serif" font-weight="600">Cross → First Two Layers → Orientation → Permutation</text></svg></div><figcaption><b>CFOP · Bốn giai đoạn</b><span>Cross → F2L → OLL → PLL.</span></figcaption></figure></div>
+ <h3>Lộ trình CFOP khuyến nghị</h3>
+ <ol class="cfop-roadmap">
+  <li><span class="roadmap-color cross">C</span><span><b>Cross:</b> giải dấu cộng ở mặt dưới.</span></li>
+  <li><span class="roadmap-color f2l">F</span><span><b>F2L:</b> học ghép cặp trực quan trước khi thuộc 41 case.</span></li>
+  <li><span class="roadmap-color oll">O</span><span><b>2-look OLL:</b> định hướng cạnh rồi định hướng góc.</span></li>
+  <li><span class="roadmap-color pll">P</span><span><b>2-look PLL:</b> hoán vị góc rồi hoán vị cạnh.</span></li>
+  <li><span class="roadmap-color advanced">+</span><span>Học dần full PLL, sau đó full OLL.</span></li>
+  <li><span class="roadmap-color practice">↻</span><span>Tối ưu lookahead, finger tricks, inspection và TPS.</span></li>
+ </ol>
+ <div id="curr-svg-f2l" style="margin:14px 0;"></div>
+ <h3>F2L — tư duy nhận diện</h3>
+ <ul>
+  <li>Tìm góc có màu trắng và cạnh tương ứng có hai màu của khe.</li>
+  <li>Đưa góc và cạnh lên tầng trên nếu đang bị chèn sai.</li>
+  <li>Ghép hai mảnh thành cặp ở tầng trên, sau đó đưa cặp vào khe bằng xoay U và trigger phù hợp.</li>
+  <li>Tránh phá cặp đã hoàn thành; nếu cần mở khe, hãy khôi phục bằng cùng thao tác đảo.</li>
+ </ul>
+ <div class="callout success">Không cần học full OLL/PLL ngay. Với 2-look OLL + 2-look PLL, người mới có thể giải CFOP hiệu quả trong khi vẫn hiểu logic các mảnh.</div>
+ <div class="example-box">
+  <span class="example-tag">Ví dụ CFOP trọn khối</span>
+  <p><b>Scramble mẫu:</b> <span class="alg">R U2 F' L D' R2 B U'</span></p>
+  <p><b>Cách giải:</b> Cross → ghép 4 cặp F2L (giảm gần nửa số nước so với LBL) → OLL (lật mặt vàng) → PLL (hoán vị tầng 3).</p>
+  <div id="curr-example-cfop" class="example-illustration" aria-label="Trạng thái scramble ví dụ CFOP"></div>
+  <div class="demo-actions">
+   <button type="button" class="demo-btn" data-scramble="R U2 F' L D' R2 B U'" data-method="cfop" data-title="Phương pháp CFOP · Cross → F2L → OLL → PLL">Demo</button>
+  </div>
+ </div>
+</section>
+
+<section id="roux">
+ <h2>10. Roux — blockbuilding và M-slice</h2>
+ <p>Roux là phương pháp ít phụ thuộc vào dấu cộng truyền thống. Nó xây hai khối 1×2×3 ở hai bên, giải bốn góc còn lại rồi xử lý sáu cạnh cuối với nhiều thao tác M-slice.</p>
+ <ol class="steps">
+  <li><b>First Block:</b> xây một khối 1×2×3 ở bên trái, gồm các góc và cạnh liên quan.</li>
+  <li><b>Second Block:</b> xây khối 1×2×3 đối diện mà không phá First Block.</li>
+  <li><b>CMLL:</b> định hướng và hoán vị bốn góc tầng cuối; có 42 trường hợp nếu tính solved case (41 trường hợp không tầm thường).</li>
+  <li><b>LSE:</b> Last Six Edges — giải các cạnh còn lại, thường dùng M, M' và U.</li>
+ </ol>
+ <div id="curr-svg-roux" class="method-illustration" aria-label="Roux stage diagrams"></div>
+ <p class="small">Các mặt giữ đúng quy ước màu U vàng, F đỏ, R xanh dương; ô xám là phần chưa được nhấn mạnh trong từng giai đoạn.</p>
+ <h3>Roux phù hợp khi nào?</h3>
+ <p>Phù hợp với người thích tư duy xây khối, muốn giảm xoay mặt và tận dụng slice move. Cần hiểu blockbuilding tốt; ban đầu có thể khó lập kế hoạch hơn LBL.</p>
+ <div class="example-box">
+  <span class="example-tag">Ví dụ tư duy Roux &amp; mô phỏng ghép khối</span>
+  <p><b>Luồng giải mẫu:</b> First Block → Second Block → CMLL → LSE. Demo dưới đây minh họa trực tiếp chuyển động lớp giữa <code>M</code> cùng tầng <code>U</code>; đây là ví dụ thao tác LSE, không phải công thức giải cho mọi trạng thái.</p>
+  <div id="curr-example-roux" class="example-illustration" aria-label="Minh họa thao tác M-slice của Roux"></div>
+  <div class="demo-actions">
+   <button type="button" class="demo-btn" data-preset="curr-roux-lse" data-moves="M',U,M,U'" data-method="lbl" data-title="Roux LSE · Minh họa M-slice và U">Demo</button>
+  </div>
+ </div>
+</section>
+
+<section id="zz">
+ <h2>11. ZZ — định hướng cạnh sớm</h2>
+ <p>ZZ thường bắt đầu bằng EOLine: định hướng tất cả cạnh (EO) và giải hai cạnh đối diện của dấu line. Sau đó giải hai tầng đầu với ít hoặc không cần xoay khối, rồi xử lý tầng cuối.</p>
+ <ol class="steps">
+  <li><b>EOLine:</b> định hướng 12 cạnh và giải hai cạnh line theo hệ quy ước ZZ.</li>
+  <li><b>F2L:</b> xây hai tầng đầu; do EO đã hoàn thành nên việc ghép cặp có ràng buộc thuận lợi.</li>
+  <li><b>Last Layer:</b> dùng phương pháp tầng cuối phù hợp, ví dụ OLL/PLL hoặc các biến thể ZZ.</li>
+ </ol>
+ <div id="curr-svg-zz" class="method-illustration" aria-label="ZZ stage diagrams"></div>
+ <div class="callout">EO (Edge Orientation) phụ thuộc quy ước mặt trước/mặt sau và cách định hướng của phương pháp. Không nên học công thức EO rời rạc khi chưa chọn hệ màu và quy ước ZZ nhất quán.</div>
+ <div class="example-box">
+  <span class="example-tag">Ví dụ tư duy ZZ (EOLine → R/U/L F2L → LL)</span>
+  <p><b>Tình huống mẫu:</b> Sau khi định hướng toàn bộ 12 cạnh (EOLine), việc ghép hai tầng đầu chỉ cần dùng 3 mặt <code>R, U, L</code> mà không cần xoay cả khối (<code>y/y'</code>).</p>
+ <div id="curr-example-zz" class="example-illustration" aria-label="Trạng thái ví dụ ZZ"></div>
+  <div class="demo-actions">
+   <button type="button" class="demo-btn" data-scramble="R U2 R' U' L' U2 L U R U' R'" data-method="cfop" data-title="ZZ · Demo F2L thuận 3 trục R-U-L &amp; Tầng cuối">Demo</button>
+  </div>
+ </div>
+</section>
+
+<section id="petrus">
+ <h2>12. Petrus — mở rộng khối 2×2×2</h2>
+ <p>Petrus là phương pháp blockbuilding cổ điển. Ý tưởng là tạo một khối nhỏ, mở rộng nó, định hướng cạnh để giảm việc phá khối về sau, rồi hoàn thiện các tầng và tầng cuối.</p>
+ <ol class="steps">
+  <li><b>Build 2×2×2:</b> xây một khối 2×2×2 đúng màu.</li>
+  <li><b>Expand to 2×2×3:</b> mở rộng khối thêm một lớp.</li>
+  <li><b>Edge Orientation:</b> định hướng các cạnh còn lại theo quy ước Petrus.</li>
+  <li><b>Finish F2L:</b> hoàn thiện hai tầng đầu mà giữ các khối đã xây.</li>
+  <li><b>Last Layer:</b> giải tầng cuối bằng phương pháp tầng cuối đã học.</li>
+ </ol>
+ <div id="curr-svg-petrus" class="method-illustration" aria-label="Petrus stage diagrams"></div>
+ <p>Petrus phù hợp để phát triển tư duy blockbuilding và tối ưu cấu trúc khối; ít phổ biến hơn CFOP trong cộng đồng speedcubing hiện đại.</p>
+ <div class="example-box">
+  <span class="example-tag">Ví dụ Petrus (Mở rộng khối 2×2×2 → 2×2×3 → F2L)</span>
+  <p><b>Luồng giải mẫu:</b> Khóa một góc-khối <code>2×2×2</code> ở sau-trái, mở rộng thêm cặp <code>2×2×3</code>, rồi chèn nốt khe trống trước khi giải tầng cuối.</p>
+ <div id="curr-example-petrus" class="example-illustration" aria-label="Trạng thái ví dụ Petrus"></div>
+  <div class="demo-actions">
+   <button type="button" class="demo-btn" data-scramble="U R U' R' F' U' F U2" data-method="keyhole" data-title="Petrus / Keyhole · Mở rộng khối &amp; đóng khe cuối">Demo</button>
+  </div>
+ </div>
+</section>
+
+<section id="training">
+ <h2>13. Lộ trình luyện tập 8 tuần</h2>
+ <table><thead><tr><th>Tuần</th><th>Nội dung</th><th>Mục tiêu luyện tập</th><th>Tiêu chí đạt</th></tr></thead><tbody>
+ <tr><td>1</td><td>Ký hiệu, cấu tạo, White Cross</td><td>10–15 lần Cross/ngày; kiểm tra màu cạnh bên</td><td>Cross đúng ổn định, không giải sai cạnh</td></tr>
+ <tr><td>2</td><td>Góc trắng, tầng 1</td><td>Giải góc theo khe; hạn chế xoay toàn khối</td><td>Hoàn thành tầng 1 không cần nhìn hướng dẫn</td></tr>
+ <tr><td>3</td><td>Tầng giữa</td><td>Phân biệt cạnh trái/phải; luyện hai công thức</td><td>Hai tầng đầu đúng liên tục 5 lần</td></tr>
+ <tr><td>4</td><td>Yellow Cross, định hướng góc</td><td>Nhận diện Dot/L/Line; tập corner twist</td><td>Hoàn thành mặt vàng không phá tầng dưới</td></tr>
+ <tr><td>5</td><td>PLL cơ bản</td><td>Nhận diện góc/cạnh đúng, căn U trước thuật toán</td><td>Giải hoàn chỉnh với ghi chú từng case</td></tr>
+ <tr><td>6</td><td>2-look OLL/PLL</td><td>Học theo nhóm; ôn cách nhận diện</td><td>Giải LBL/2-look không cần tra công thức</td></tr>
+ <tr><td>7</td><td>CFOP F2L intuitive</td><td>Ghép cặp góc-cạnh; giảm pause</td><td>Giải F2L với ít thao tác phá cặp</td></tr>
+ <tr><td>8</td><td>Ổn định và chọn hướng</td><td>Timed solve; thử blockbuilding Roux/Petrus hoặc EO ZZ</td><td>Chọn được phương pháp phù hợp và kế hoạch tiếp theo</td></tr>
+ </tbody></table>
+ <h3>Lịch tập mỗi ngày (20–30 phút)</h3>
+ <div class="grid">
+  <div class="card"><h4>5 phút</h4><p>Ôn ký hiệu và thuật toán đã học.</p></div>
+  <div class="card"><h4>10 phút</h4><p>Drill một kỹ năng riêng: Cross, góc, F2L hoặc OLL.</p></div>
+  <div class="card"><h4>10 phút</h4><p>Giải trọn khối, ghi thời gian và lỗi lớn nhất.</p></div>
+  <div class="card"><h4>5 phút</h4><p>Ôn lại trường hợp sai, không chỉ cố giải nhanh hơn.</p></div>
+ </div>
+</section>
+
+<section id="practice">
+ <h2>14. Bài tập và checklist tự đánh giá</h2>
+ <div class="card checklist">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+   <h3 style="margin:0">Checklist kỹ năng <span id="chk-progress" class="pill" style="margin-left:8px;font-size:13px;background:var(--accent-soft);color:var(--accent);border-color:#bfdbfe">0 / 9</span></h3>
+   <button type="button" id="chk-reset" style="font-size:13px;padding:5px 10px">Đặt lại</button>
+  </div>
+  <label><input type="checkbox"> Tôi phân biệt được center, edge và corner.</label>
+  <label><input type="checkbox"> Tôi đọc được R, U, F, dấu phẩy và số 2.</label>
+  <label><input type="checkbox"> Tôi tạo được White Cross và khớp màu bên.</label>
+  <label><input type="checkbox"> Tôi hoàn thành tầng 1 mà không làm sai màu góc.</label>
+  <label><input type="checkbox"> Tôi nhận diện cạnh tầng giữa đi trái hay phải.</label>
+  <label><input type="checkbox"> Tôi phân biệt Dot, L, Line và Cross của Yellow Cross.</label>
+  <label><input type="checkbox"> Tôi định hướng được bốn góc vàng theo quy trình.</label>
+  <label><input type="checkbox"> Tôi nhận diện được trường hợp PLL trước khi xoay.</label>
+  <label><input type="checkbox"> Tôi có thể giải trọn khối mà không cần xem công thức.</label>
+ </div>
+ <h3>Quiz nhanh</h3>
+ <details><summary>1. Vì sao White Cross đúng vẫn có thể chưa giải đúng?</summary><p>Vì mỗi cạnh trắng còn phải khớp màu thứ hai với tâm mặt bên. Dấu cộng trắng nhưng màu bên lệch là Cross sai.</p></details>
+ <details><summary>2. Khi chèn cạnh tầng giữa, vì sao phải loại cạnh có màu vàng?</summary><p>Vì cạnh có vàng thuộc tầng cuối trong cách giải beginner; chèn nó vào tầng giữa sẽ làm sai cấu trúc tầng cuối và thường phải xử lý lại.</p></details>
+ <details><summary>3. OLL và PLL khác nhau thế nào?</summary><p>OLL thay đổi hướng sticker để mặt trên đồng màu; PLL đổi vị trí các mảnh sau khi chúng đã đúng hướng.</p></details>
+ <details><summary>4. CFOP khác LBL ở điểm cốt lõi nào?</summary><p>CFOP giải đồng thời góc và cạnh thành cặp F2L, thay vì hoàn tất từng tầng theo cách beginner.</p></details>
+ <details><summary>5. Roux tập trung vào điều gì?</summary><p>Xây hai block 1×2×3, giải bốn góc bằng CMLL rồi xử lý sáu cạnh cuối bằng LSE.</p></details>
+
+ <h3>Ví dụ thực hành có hướng dẫn (3 tình huống điển hình)</h3>
+ <div class="example-box">
+  <span class="example-tag">Ví dụ 1 · Góc tầng 1 (Trắng hướng lên)</span>
+  <p><b>Scramble mẫu:</b> <span class="alg">R U' R' U R U2 R'</span></p>
+  <p><b>Tình huống:</b> Góc <b>Trắng–Đỏ–Xanh dương</b> ở trên-trước-phải (<code>UFR</code>), sticker Trắng hướng lên mặt <code>U</code>. Đưa đúng góc này xuống khe <code>DFR</code> bằng <span class="alg">R U2 R' U' R U R'</span>. Scramble trên là nghịch đảo chính xác của chuỗi 7 bước này.</p>
+  <div id="curr-example-1" class="example-illustration" aria-label="Minh họa góc trắng hướng lên"></div>
+  <div class="demo-actions">
+  <button type="button" class="demo-btn" data-preset="curr-example-1" data-moves="R,U2,R',U',R,U,R'" data-method="lbl" data-title="Ví dụ 1 · Góc tầng 1 (Trắng hướng lên)">Demo</button>
+  </div>
+ </div>
+
+ <div class="example-box">
+  <span class="example-tag">Ví dụ 2 · Nhận diện nhanh 2-Look OLL + PLL</span>
+  <p><b>Tình huống:</b> Tầng 1 &amp; 2 đã xong. Mặt trên có hình <b>chữ L vàng</b> ở sau-trái (9h–12h). Sau khi tạo dấu thập, chỉ có <b>1 góc vàng</b> hướng lên ở trước-trái (<code>UFL</code>).</p>
+  <p><b>Scramble mẫu:</b> <span class="alg">R2 U R U R' U' R' U' R' U' R' U' R U' R' F R U R' U' F'</span></p>
+  <p><b>Chuỗi giải mẫu:</b><br>
+     1) Tạo dấu thập nhanh: <span class="alg">F U R U' R' F'</span><br>
+     2) Lật góc Sune: <span class="alg">R U R' U R U2 R'</span> → toàn bộ mặt <code>U</code> thành màu vàng.<br>
+     3) Nếu 3 cạnh mặt bên cần xoay ngược chiều kim đồng hồ (giữ cạnh đúng ở sau): chạy <span class="alg">R U' R U R U R U' R' U' R2</span> (Ua-perm).</p>
+  <div id="curr-example-2" class="example-illustration" aria-label="Minh họa từng giai đoạn 2-Look OLL và PLL"></div>
+  <div class="demo-actions">
+   <button type="button" class="demo-btn" data-preset="curr-example-2" data-moves="F,U,R,U',R',F',R,U,R',U,R,U2,R',R,U',R,U,R,U,R,U',R',U',R2" data-method="cfop" data-title="Ví dụ 2 · 2-Look OLL + PLL">Demo</button>
+  </div>
+ </div>
+
+ <div class="example-box">
+  <span class="example-tag">Ví dụ 3 · Đọc scramble mẫu để tập White Cross</span>
+  <p><b>Scramble thực hành (cầm Trắng dưới, Xanh lá trước):</b> <span class="alg">R U R' F' U2 L' U L</span></p>
+  <p><b>Gợi ý suy luận:</b> Quan sát 4 cạnh trắng trước khi xoay. Cạnh Trắng–Đỏ bị đẩy lên tầng trên, cạnh Trắng–Xanh lá nằm ở mặt trước. Hãy thử đưa lần lượt 2 cạnh vào đúng tâm chỉ trong tối đa 4 nước (<code>L' U' L F</code>...) trước khi bấm Demo 3D để kiểm chứng.</p>
+  <div id="curr-example-3" class="example-illustration" aria-label="Trạng thái scramble White Cross"></div>
+  <div class="demo-actions">
+   <button type="button" class="demo-btn" data-scramble="R U R' F' U2 L' U L" data-method="lbl" data-title="Ví dụ 3 · Scramble White Cross">Demo</button>
+  </div>
+ </div>
+</section>
+
+<section id="troubleshoot">
+ <h2>15. Lỗi thường gặp và cách khắc phục</h2>
+ <table><thead><tr><th>Hiện tượng</th><th>Nguyên nhân thường gặp</th><th>Cách sửa</th></tr></thead><tbody>
+ <tr><td>Mặt trắng xong nhưng mặt bên lộn xộn</td><td>Chỉ ghép theo màu trắng, bỏ qua màu thứ hai</td><td>Kiểm tra tâm bên trước khi đưa cạnh/góc vào vị trí</td></tr>
+ <tr><td>Chèn tầng giữa nhưng phá tầng 1</td><td>Cầm sai hướng hoặc chọn nhầm trái/phải</td><td>Đưa mặt khớp tâm ra trước, xác định khe đích rồi mới dùng công thức</td></tr>
+ <tr><td>Yellow Cross không tiến triển</td><td>Đặt L/Line sai hướng hoặc nhìn nhầm cạnh</td><td>Chỉ xét sticker cạnh, xoay U để đặt đúng hướng theo hướng dẫn</td></tr>
+ <tr><td>Tầng dưới bị rối khi xoay góc vàng</td><td>Dừng giữa chuỗi R' D' R D hoặc xoay cả khối</td><td>Giữ nguyên hướng khối; hoàn tất chuỗi đến khi góc hướng lên rồi mới xoay U</td></tr>
+ <tr><td>PLL không giải được</td><td>Nhận diện sai case hoặc căn U sai</td><td>Tìm cặp cạnh/góc đúng làm mốc, căn tầng U rồi mới chạy thuật toán</td></tr>
+ <tr><td>Giải nhanh nhưng hay mắc lỗi</td><td>Tăng tốc trước khi ổn định thao tác</td><td>Giảm tốc, ưu tiên độ chính xác và giảm pause</td></tr>
+ </tbody></table>
+
+ <h3>Ví dụ minh họa lỗi kinh điển &amp; cách sửa tại chỗ</h3>
+ <div class="example-box">
+  <span class="example-tag err-tag">Lỗi A · Dừng giữa R' D' R D</span>
+  <p><b>Hiện tượng:</b> Góc vàng đầu tiên vừa lật lên nhưng tầng 1–2 bị xáo trộn, người mới tưởng hỏng nên xoay cả khối để sửa.</p>
+  <p><b>Cách sửa:</b> <b>Không xoay khối!</b> Tầng dưới chỉ tạm thời mượn khe. Chỉ cần xoay <code>U</code> đưa góc vàng tiếp theo vào <code>UFR</code> và lặp tiếp <code>R' D' R D</code> đủ 2–3 góc, tầng dưới sẽ tự khớp lại nguyên vẹn.</p>
+  <div id="curr-example-error-a" class="example-illustration" aria-label="Trạng thái minh họa lỗi A"></div>
+  <div class="demo-actions">
+   <button type="button" class="demo-btn" data-scramble="R' D' R D R' D' R D U D' R' D R D' R' D R U'" data-method="lbl" data-title="Lỗi A · Lật góc R' D' R D liên tiếp">Demo</button>
+  </div>
+ </div>
+ <div class="example-box">
+  <span class="example-tag err-tag">Lỗi B · Chèn nhầm khe tầng giữa</span>
+  <p><b>Hiện tượng:</b> Cạnh <b>Xanh lá–Đỏ</b> lẽ ra đi sang phải nhưng lại chạy nhầm công thức sang trái, khiến cạnh bị kẹt sai khe.</p>
+  <p><b>Cách sửa:</b> Đưa khe bị kẹt ra trước-phải, chạy 1 lần <span class="alg">U R U' R' U' F' U F</span> để đẩy cạnh lỗi lên tầng <code>U</code>, sau đó căn tâm trước và chèn lại đúng khe.</p>
+  <div id="curr-example-error-b" class="example-illustration" aria-label="Trạng thái minh họa lỗi B"></div>
+  <div class="demo-actions">
+   <button type="button" class="demo-btn" data-scramble="U R U' R' U' F' U F U2 U R U' R' U' F' U F" data-method="lbl" data-title="Lỗi B · Đẩy cạnh kẹt tầng giữa và chèn lại">Demo</button>
+  </div>
+ </div>
+
+ <div id="curr-svg-err-cross" style="margin:14px 0;"></div>
+ <div class="callout success"><b>Nguyên tắc luyện tốt:</b> Đừng chỉ đo thời gian. Ghi lại bước nào khiến bạn dừng lâu, thuật toán nào hay nhầm và lỗi nào lặp lại. Cải thiện một điểm mỗi buổi sẽ hiệu quả hơn cố xoay thật nhanh.</div>
+</section>
+
+<section id="diagram-notes">
+ <h2>Quy ước của toàn bộ hình minh họa</h2>
+ <div class="legend"><span><i class="swatch" style="background:#fff"></i>Trắng · D</span><span><i class="swatch" style="background:#facc15"></i>Vàng · U</span><span><i class="swatch" style="background:#ef4444"></i>Đỏ · F</span><span><i class="swatch" style="background:#2563eb"></i>Xanh dương · R</span><span><i class="swatch" style="background:#22c55e"></i>Xanh lá · L</span><span><i class="swatch" style="background:#f97316"></i>Cam · B</span><span><i class="swatch" style="background:#94a3b8"></i>Xám · chưa xét</span></div>
+ <p>Trong sơ đồ nhìn từ trên xuống, BACK luôn ở phía trên và FRONT ở phía dưới. Trong lưới triển khai sáu mặt, các mặt được bố trí theo dạng U / L-F-R-B / D. Mũi tên chỉ luồng di chuyển hoặc chu trình hoán vị, còn công thức chữ mới là lệnh xoay chính xác.</p>
+ <p class="small">Để dễ học, các hình trạng thái được vẽ theo một hệ màu chuẩn. Khối Rubik thật của bạn có thể khác vị trí màu trước/sau theo hãng sản xuất; hãy ưu tiên màu tâm trên khối thật và giữ nhất quán cách cầm khối theo ký hiệu.</p>
+</section>
+
+<section id="appendix">
+ <h2>Phụ lục — Công thức cần ghi nhớ</h2>
+ <table><thead><tr><th>Tên</th><th>Công thức</th><th>Mục đích</th></tr></thead><tbody>
+ <tr><td>Sexy Move</td><td><code>R U R' U'</code></td><td>Trigger nền tảng, thao tác góc</td></tr>
+ <tr><td>Middle Right</td><td><code>U R U' R' U' F' U F</code></td><td>Chèn cạnh tầng giữa sang phải</td></tr>
+ <tr><td>Middle Left</td><td><code>U' L' U L U F U' F'</code></td><td>Chèn cạnh tầng giữa sang trái</td></tr>
+ <tr><td>Yellow Cross</td><td><code>F R U R' U' F'</code></td><td>Định hướng cạnh vàng</td></tr>
+ <tr><td>Sune</td><td><code>R U R' U R U2 R'</code></td><td>Một trường hợp OLL góc phổ biến</td></tr>
+ <tr><td>Anti-Sune</td><td><code>R U2 R' U' R U' R'</code></td><td>Một trường hợp OLL góc phổ biến</td></tr>
+ <tr><td>Corner twist LBL</td><td><code>R' D' R D</code></td><td>Lặp tại UFR để định hướng từng góc theo quy trình</td></tr>
+ <tr><td>T-perm</td><td><code>R U R' U' R' F R2 U' R' U' R U R' F'</code></td><td>Hoán vị 2 góc kề + 2 cạnh (2-Look PLL)</td></tr>
+ <tr><td>Y-perm</td><td><code>F R U' R' U' R U R' F' R U R' U' R' F R F'</code></td><td>Hoán vị 2 góc chéo (2-Look PLL)</td></tr>
+ <tr><td>H-perm</td><td><code>M2 U M2 U2 M2 U M2</code></td><td>PLL cạnh đối diện</td></tr>
+ <tr><td>Z-perm</td><td><code>M2 U M2 U M' U2 M2 U2 M'</code></td><td>PLL cạnh kề</td></tr>
+ </tbody></table>
+ <p class="small">Các công thức tầng cuối có thể tồn tại nhiều biến thể tương đương theo hướng cầm khối và quy ước ký hiệu. Hãy học kèm tư thế nhận diện và kiểm tra bằng một khối đã giải trước khi luyện tốc độ.</p>
+</section>
+</article>
+</main>
+</div>
+<footer>Giáo trình Rubik 3×3 · Bản minh họa SVG vector đồng bộ · HTML tự chứa · Có thể in hoặc lưu thành PDF từ trình duyệt</footer>
+<script src="./js/core/cube_engine.js"></script>
+<script src="./js/ui/svg_iso.js"></script>
+<script src="./js/ui/sidebar_nav.js"></script>
+<script src="./js/ui/curriculum_app.js"></script>
+</body>
+</html>

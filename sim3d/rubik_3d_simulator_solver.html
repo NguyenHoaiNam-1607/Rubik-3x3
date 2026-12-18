@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mô phỏng tương tác 3D &amp; Giải Rubik 3x3</title>
+  <link rel="stylesheet" href="../css/common.css" />
+</head>
+<body>
+  <header>
+    <div class="container">
+      <div class="badge">Module tái sử dụng • 3D Simulator &amp; Solver</div>
+      <h1>Mô phỏng tương tác 3D &amp; Giải khối mẫu Rubik 3x3</h1>
+      <p>Tự xoay từng bước trên mô hình 3D hoặc nhập trạng thái khối mẫu để xem lời giải chi tiết theo LBL, CFOP, Keyhole và Corners-First.</p>
+    </div>
+  </header>
+
+  <div class="nav-dock">
+    <div class="nav-dock-inner">
+      <div class="nav-pill">
+        <a class="icon-btn" href="../guide.html" title="Trước: Hướng dẫn (Prev)" aria-label="Trước">◀</a>
+        <a class="icon-btn" href="../index.html" title="Trang chủ (Home)" aria-label="Trang chủ">⌂</a>
+        <a class="icon-btn disabled" title="Tiếp (Next)" aria-label="Tiếp" aria-disabled="true">▶</a>
+      </div>
+    </div>
+  </div>
+
+  <main class="container" style="padding-top:20px; padding-bottom:40px;">
+    <section id="mo-phong">
+      <div class="mode-switch" role="tablist" aria-label="Chế độ mô phỏng 3D">
+        <button class="mode-btn active" data-sim-mode="free" type="button">1. Tự xoay &amp; Quan sát</button>
+        <button class="mode-btn" data-sim-mode="solve" type="button">2. Nhập khối mẫu &amp; Giải 3D</button>
+      </div>
+
+      <!-- MODE 1: FREE ROTATION -->
+      <div id="sim-mode-free">
+        <div class="diagram-box">
+          <div class="diagram-header">
+            <div class="diagram-title">Khối Rubik 3D tương tác &amp; Bản trải 6 mặt</div>
+            <div><span class="formula-pill" id="history-display">Lịch sử: (chưa xoay)</span></div>
+          </div>
+
+          <div class="sim-stage-grid">
+            <!-- 3D Cube Panel -->
+            <div class="cube3d-panel">
+              <div class="cube3d-scene" id="cube3d-scene" title="Kéo để xoay góc nhìn 3D">
+                <div class="cube3d-pivot" id="cube3d-pivot"></div>
+              </div>
+              <div class="cube3d-toolbar">
+                <span>Tốc độ:</span>
+                <button class="speed-btn active" data-speed="900">Chậm</button>
+                <button class="speed-btn" data-speed="750">Vừa</button>
+                <button class="speed-btn" data-speed="420">Nhanh</button>
+                <button class="speed-btn" id="reset-view-btn">Đặt lại góc nhìn</button>
+              </div>
+              <div style="font-size:12px; color:var(--muted); text-align:center;">
+                Mẹo: Kéo trên khối 3D để soi mặt Đáy (<code>D</code>) và mặt Sau (<code>B</code>).
+              </div>
+            </div>
+
+            <!-- 2D Net + Color Legend (aligned with 3D cube) -->
+            <div class="net-wrap" style="flex-direction:column; align-items:flex-start; gap:12px;">
+              <div class="cube-net" id="cube-net"></div>
+              <div style="font-size: 13.5px; color: #334155;">
+                <strong>Chú thích màu chuẩn:</strong>
+                <strong>U (Trên):</strong> Vàng • <strong>D (Dưới):</strong> Trắng • <strong>F (Trước):</strong> Đỏ •
+                <strong>R (Phải):</strong> Xanh dương • <strong>L (Trái):</strong> Xanh lá • <strong>B (Sau):</strong> Cam
+              </div>
+            </div>
+          </div>
+
+          <div class="trace-box" id="move-trace" style="width:100%;">
+            <strong>Suy luận chuyển động:</strong> Chọn một nước xoay (ví dụ <code>R</code>, <code>U</code>,
+            <code>F</code>) để xem tầng đó quay chậm trên mô hình 3D và đối chiếu trên bản trải 2D.
+          </div>
+
+          <div class="sim-controls">
+            <button class="move-btn" data-move="U">U</button>
+            <button class="move-btn" data-move="U'">U'</button>
+            <button class="move-btn" data-move="U2">U2</button>
+            <button class="move-btn" data-move="R">R</button>
+            <button class="move-btn" data-move="R'">R'</button>
+            <button class="move-btn" data-move="R2">R2</button>
+            <button class="move-btn" data-move="F">F</button>
+            <button class="move-btn" data-move="F'">F'</button>
+            <button class="move-btn" data-move="F2">F2</button>
+            <button class="move-btn" data-move="L">L</button>
+            <button class="move-btn" data-move="L'">L'</button>
+            <button class="move-btn" data-move="L2">L2</button>
+            <button class="move-btn" data-move="D">D</button>
+            <button class="move-btn" data-move="D'">D'</button>
+            <button class="move-btn" data-move="D2">D2</button>
+            <button class="move-btn" data-move="B">B</button>
+            <button class="move-btn" data-move="B'">B'</button>
+            <button class="move-btn" data-move="B2">B2</button>
+            <button class="move-btn" data-move="M">M</button>
+            <button class="move-btn" data-move="M'">M'</button>
+            <button class="move-btn" data-move="M2">M2</button>
+            <button class="move-btn secondary" data-seq="sexy">Chạy R U R' U'</button>
+            <button class="move-btn secondary" data-seq="twist">Chạy R' D' R D</button>
+            <button class="move-btn secondary" data-undo="true">Hoàn tác 1 bước</button>
+            <button class="move-btn secondary" data-reset="true">Đặt lại khối giải xong</button>
+          </div>
+          <details class="algorithm-library" data-standalone-only>
+            <summary>📚 Thư viện thuật toán &amp; công thức 3D</summary>
+            <p class="algorithm-library-hint">Chọn <strong>▶ Phát công thức</strong> để áp dụng lên trạng thái khối hiện tại. Dùng “Đặt lại khối giải xong” trước khi thử công thức từ trạng thái chuẩn.</p>
+            <div id="sim-algorithm-library"></div>
+          </details>
+          <p style="font-size:13px; color:var(--muted); margin:8px 0 0;">
+            <em>Lưu ý hệ màu:</em> Bản minh họa quy ước <code>F</code> = Đỏ, <code>R</code> = Xanh dương khi
+            <code>U</code> = Vàng. Trên khối Rubik chuẩn quốc tế (BOY), khi <code>U</code> = Vàng và <code>F</code> = Đỏ
+            thì <code>R</code> là Xanh lá — các quy tắc xoay và công thức vẫn hoàn toàn giống nhau vì luôn lấy
+            <strong>tâm</strong> làm chuẩn.
+          </p>
+        </div>
+      </div>
+
+      <!-- MODE 2: SAMPLE SOLVER 3D -->
+      <div id="sim-mode-solve" style="display:none;">
+        <div class="diagram-box">
+          <div class="diagram-header">
+            <div class="diagram-title">Nhập trạng thái khối mẫu &amp; Giải từng bước 3D</div>
+            <span class="formula-pill" id="solver-status-pill">Sẵn sàng nhập mẫu</span>
+          </div>
+
+          <div class="scramble-row">
+            <input type="text" class="scramble-input" id="solver-scramble-input"
+              placeholder="Nhập công thức xáo trộn, ví dụ: R U F' L2 D B'" value="R U2 F' L D' R2 B U'" />
+            <button class="move-btn secondary" id="solver-apply-scramble">Áp dụng công thức</button>
+            <button class="move-btn secondary" id="solver-random-scramble">Xáo trộn ngẫu nhiên</button>
+            <button class="move-btn secondary" id="solver-reset-solved">Khối giải xong</button>
+          </div>
+
+          <div class="palette-row">
+            <span style="font-size:13.5px; font-weight:600; color:#334155;">Hoặc chọn màu để tô lên bản trải (trừ 6 tâm
+              cố định):</span>
+            <button class="palette-swatch y active" data-color="y" title="Vàng (U)">U</button>
+            <button class="palette-swatch b" data-color="b" title="Xanh dương (R)">R</button>
+            <button class="palette-swatch r" data-color="r" title="Đỏ (F)">F</button>
+            <button class="palette-swatch w" data-color="w" title="Trắng (D)">D</button>
+            <button class="palette-swatch g" data-color="g" title="Xanh lá (L)">L</button>
+            <button class="palette-swatch o" data-color="o" title="Cam (B)">B</button>
+          </div>
+
+          <div class="solver-grid">
+            <!-- Left: 3D Solver View + Playback Controls -->
+            <div class="cube3d-panel">
+              <div class="cube3d-scene" id="solver3d-scene" title="Kéo để xoay góc nhìn 3D">
+                <div class="cube3d-pivot" id="solver3d-pivot"></div>
+              </div>
+              <div class="sim-controls" style="justify-content:center; margin:4px 0;">
+                <button class="move-btn secondary" id="solver-to-start" title="Về trạng thái mẫu ban đầu">⏮</button>
+                <button class="move-btn secondary" id="solver-prev-step" title="Lùi 1 bước">◀</button>
+                <button class="move-btn" id="solver-play-btn" title="Phát / Tạm dừng"
+                  style="background:var(--accent); color:#fff; border-color:var(--accent);">▶</button>
+                <button class="move-btn secondary" id="solver-next-step" title="Tiến 1 bước">▶</button>
+              </div>
+              <div class="cube3d-toolbar">
+                <span>Tốc độ:</span>
+                <button class="speed-btn solver-speed-btn active" data-speed="850">Chậm</button>
+                <button class="speed-btn solver-speed-btn" data-speed="700">Vừa</button>
+                <button class="speed-btn solver-speed-btn" data-speed="380">Nhanh</button>
+                <button class="speed-btn" id="solver-reset-view">Đặt lại góc nhìn</button>
+              </div>
+            </div>
+
+            <!-- Right: Enlarged 2D Net (aligned with 3D cube) -->
+            <div style="display:flex; flex-direction:column; gap:10px; align-items:flex-start;">
+              <div class="cube-net paint-net" id="solver-paint-net"></div>
+            </div>
+          </div>
+
+          <!-- Full-width Method Controls, Explanation & Scrollable Stages below 3D + 2D -->
+          <div class="solver-method-controls" style="width:100%; margin-top:14px;">
+            <label for="solver-method-select"
+              style="display:block; font-size:13px; font-weight:700; color:#0f172a; margin-bottom:5px;">
+              Chọn phương pháp giải:
+            </label>
+            <div style="display:flex; gap:8px; align-items:stretch; margin-bottom:10px; flex-wrap:wrap;">
+              <select id="solver-method-select"
+                style="flex:1 1 260px; min-width:0; padding:8px 10px; border:1px solid #cbd5e1; border-radius:8px; font-size:13.5px; font-weight:600; color:#0f172a; background:#ffffff;">
+                <option value="lbl">1. LBL — Từng tầng cơ bản (7 bước, dễ nhớ)</option>
+                <option value="cfop">2. CFOP — Thi đấu tốc độ (Cross → F2L → 2-Look OLL/PLL)</option>
+                <option value="keyhole">3. Keyhole — Tư duy khe trống (tối ưu tầng 2)</option>
+                <option value="corners">4. Corners-First — Giải 8 góc trước → 12 cạnh sau</option>
+              </select>
+              <button class="move-btn secondary" id="solver-method-detail-btn" type="button"
+                style="white-space:nowrap; font-size:13px; padding:8px 12px;">
+                📖 Chi tiết
+              </button>
+              <button class="move-btn" id="solver-solve-btn"
+                style="padding:8px 16px; background:#0f172a; color:#fef08a; border-color:#0f172a; font-family:inherit; font-size:14px;">
+                ★ Giải
+              </button>
+            </div>
+            <p id="solver-error-msg"
+              style="margin:6px 0 0; font-size:13.5px; color:#be123c; font-weight:600; display:none;"></p>
+            <p id="solver-method-desc" style="margin:6px 0 0; font-size:13px; color:#475569;">
+              <strong>LBL:</strong> Giải tuần tự Dấu thập → Góc tầng 1 → Cạnh tầng 2 → Dấu thập Vàng → Đúng tâm
+              cạnh → Đúng chỗ góc → Lật góc.
+            </p>
+          </div>
+          <div class="trace-box" id="solver-step-trace" style="display:none; width:100%; margin-top:12px;">
+            <strong>Hướng dẫn:</strong> Bấm <strong>★ Giải</strong> để tạo lời giải chi tiết từng
+            bước.
+          </div>
+          <div class="method-detail-box" id="solver-method-detail-box" style="display:none; width:100%;"></div>
+          <div class="solver-stages" id="solver-stages"></div>
+          <details class="algorithm-library" data-standalone-only>
+            <summary>📚 Công thức mẫu để phát trong chế độ Giải 3D</summary>
+            <p class="algorithm-library-hint">Chọn công thức để tạo trạng thái đầu tương ứng, sau đó xem từng nước hoặc bấm Phát trên mô hình Giải 3D.</p>
+            <div id="solver-algorithm-library"></div>
+          </details>
+        </div>
+
+        <!-- Comparison of Solving Methods -->
+        <div class="diagram-box method-compare-box">
+          <div class="diagram-header">
+            <div class="diagram-title">So sánh 4 phương pháp giải trong mô phỏng 3D</div>
+            <span class="formula-pill">Cùng 1 trạng thái — khác tư duy &amp; số bước</span>
+          </div>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Phương pháp</th>
+                  <th>Ý tưởng cốt lõi</th>
+                  <th>Số bước trung bình</th>
+                  <th>Phù hợp với ai?</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>1. LBL (Layer-by-Layer)</strong></td>
+                  <td>Xây từng tầng một (Đáy → Giữa → Đỉnh). Tầng cuối tách riêng tạo thập, xếp cạnh, xếp góc, lật góc.
+                  </td>
+                  <td>~120–190 bước</td>
+                  <td>Người mới bắt đầu — ít phải nhận diện mẫu phức tạp.</td>
+                </tr>
+                <tr>
+                  <td><strong>2. CFOP (Cross–F2L–OLL–PLL)</strong></td>
+                  <td>Ghép <strong>cặp góc-cạnh (F2L)</strong> để hoàn thành tầng 1 &amp; 2 cùng lúc, rồi dùng 2-Look
+                    OLL/PLL xử lý tầng 3.</td>
+                  <td>~75–95 bước</td>
+                  <td>Người muốn giảm gần một nửa số nước xoay và luyện tốc độ.</td>
+                </tr>
+                <tr>
+                  <td><strong>3. Keyhole (Khe trống)</strong></td>
+                  <td>Giải 3 góc tầng 1, chừa 1 góc trống làm <strong>khe làm việc</strong> để nhét nhanh 3 cạnh tầng 2
+                    chỉ trong 3–4 nước.</td>
+                  <td>~110–155 bước</td>
+                  <td>Người thích tư duy suy luận trực quan thay vì thuộc nhiều công thức.</td>
+                </tr>
+                <tr>
+                  <td><strong>4. Corners-First (Góc trước)</strong></td>
+                  <td>Hoàn thiện toàn bộ <strong>8 viên góc</strong> trước, sau đó dùng các tổ hợp bảo toàn góc để đưa
+                    <strong>12 viên cạnh</strong> về chỗ.</td>
+                  <td>Phương pháp cổ điển</td>
+                  <td>Người muốn hiểu sâu bản chất bất biến của góc và cạnh.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Module Mô phỏng 3D &amp; Giải Rubik 3x3 — Có thể nhúng trực tiếp qua iframe hoặc mở độc lập.
+  </footer>
+
+  <script src="../js/core/cube_engine.js"></script>
+  <script src="../js/core/alg_data.js"></script>
+  <script src="../js/solvers/solver_methods.js"></script>
+  <script src="../js/solvers/solver_notes.js"></script>
+  <script src="../js/ui/sim3d_app.js"></script>
+</body>
+</html>
