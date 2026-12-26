@@ -75,10 +75,9 @@ if (simulatorSection < 0 || principleSection < 0 || simulatorSection >= principl
   throw new Error('Guide must show the free-rotation simulator before the core principles section');
 }
 const indexHtml = fs.readFileSync(path.join(base, 'index.html'), 'utf8');
-if (!indexHtml.includes('<h3>Tập luyện</h3>') ||
-  !indexHtml.includes('Tự xoay 6 mặt trên mô hình 3D') ||
-  indexHtml.includes('Giải khối mẫu đa phương pháp')) {
-  throw new Error('Home page training card must describe free rotation and observation');
+if (!indexHtml.includes('<h3>Tập luyện &amp; Giải 3D</h3>') ||
+  !indexHtml.includes('Tự xoay 6 mặt trên mô hình 3D')) {
+  throw new Error('Home page training card must match sidebar title and describe 3D practice');
 }
 if (!fs.readFileSync(path.join(base, 'css/common.css'), 'utf8')
   .includes('radial-gradient(circle at 50% 42%, #cbd5e1 0%, #e2e8f0 74%)')) {
@@ -143,7 +142,7 @@ for (const [id, expectedStages] of [
   const html = svgHtmlById.get(id) || '';
   const svgCount = (html.match(/<svg\b/g) || []).length;
   if (svgCount !== expectedStages) throw new Error(`Expected ${expectedStages} stage diagrams in ${id}, found ${svgCount}`);
-  for (const color of ['#facc15', '#ef4444', '#2563eb']) {
+  for (const color of ['#facc15', '#ef4444', '#22c55e']) {
     if (!html.includes(`fill="${color}"`)) throw new Error(`Expected cube color ${color} missing from ${id}`);
   }
   if (['curr-svg-roux', 'curr-svg-zz', 'curr-svg-petrus'].includes(id) && !html.includes('fill="#94a3b8"')) {
@@ -189,11 +188,12 @@ for (const [id, expectedCount] of [
 const middleSvgDiagrams = [...(svgHtmlById.get('curr-svg-middle') || '').matchAll(/<div class="diagram">([^]*?)<\/div>/g)]
   .map(match => match[1]);
 if (middleSvgDiagrams.length !== 2 ||
-  !middleSvgDiagrams[0].includes('fill="#2563eb"') ||
-  !middleSvgDiagrams[1].includes('fill="#22c55e"') ||
+  !middleSvgDiagrams[0].includes('fill="#22c55e"') ||
+  !middleSvgDiagrams[0].includes('fill="#ef4444"') ||
+  !middleSvgDiagrams[1].includes('fill="#2563eb"') ||
   !middleSvgDiagrams[1].includes('fill="#ef4444"') ||
-  middleSvgDiagrams[1].includes('fill="#2563eb"')) {
-  throw new Error('Middle-layer left demo must show green L and red F faces, opposite the right-side blue R face');
+  !middleSvgDiagrams[1].includes('fill="#22c55e"')) {
+  throw new Error('Middle-layer diagrams must show valid r-g (right) and r-b (left) edges on standard U/F/R faces');
 }
 const middleFlippedSvg = svgHtmlById.get('curr-svg-middle-flipped') || '';
 if (!middleFlippedSvg.includes('data-preset="curr-middle-flipped"') ||
@@ -288,14 +288,14 @@ const loadDemoPresetState = (preset, moves) => {
   return vm.runInContext('[...solverInitialState]', demoSb);
 };
 const middleRightState = loadDemoPresetState('curr-middle-right', "U R U' R' U' F' U F");
-if (middleRightState[7] !== 'b' || middleRightState[13] !== 'b' || middleRightState[22] !== 'r') {
-  throw new Error('Middle-layer right demo must keep the blue edge aligned to the R face');
+if (middleRightState[7] !== 'g' || middleRightState[13] !== 'g' || middleRightState[22] !== 'r') {
+  throw new Error('Middle-layer right demo must keep the green edge aligned to the R face');
 }
 const middleFlippedSolved = vm.runInContext('[...SOLVED]', simSb);
 const middleFlippedMoves = "R U U R' U R U2 R' U F' U' F";
 const middleFlippedState = loadDemoPresetState('curr-middle-flipped', middleFlippedMoves);
 if (simSb.validateCubeState(middleFlippedState) !== null ||
-  middleFlippedState[23] !== 'b' || middleFlippedState[12] !== 'r') {
+  middleFlippedState[23] !== 'g' || middleFlippedState[12] !== 'r') {
   throw new Error('Reversed-color middle-layer demo must start with a full legal cube and the FR edge flipped');
 }
 const middleFlippedAfter = simSb.runMoveList(
@@ -307,10 +307,25 @@ if (!middleFlippedAfter.every((color, index) => color === middleFlippedSolved[in
 }
 for (const preset of ['curr-middle-left', 'guide-step-3-left']) {
   const state = loadDemoPresetState(preset, "U' L' U L U F U' F'");
-  if (state[7] !== 'g' || state[19] !== 'r' || state[22] !== 'r' ||
+  if (state[7] !== 'b' || state[19] !== 'r' || state[22] !== 'r' ||
     !state.slice(9, 18).every(color => color === 'n') ||
-    state[40] !== 'g' || ![42, 43, 44].every(index => state[index] === 'g')) {
-    throw new Error(`${preset} must show green stickers on L, red on F, and no blue stickers on R`);
+    state[40] !== 'b' || ![42, 43, 44].every(index => state[index] === 'b')) {
+    throw new Error(`${preset} must show blue stickers on L, red on F, and no green stickers on R`);
+  }
+}
+// Verify 3.2 Bước 2 corner presets have valid cyclic W-R-G orientation and solve to DFR (D=w, F=r, R=g)
+for (const [preset, moves, uExp, fExp, rExp] of [
+  ['curr-corner-right', "R U R' U'", 'g', 'r', 'w'],
+  ['curr-corner-up', "R U R' U' R U R' U' R U R' U'", 'w', 'g', 'r'],
+  ['curr-corner-front', "R U R' U' R U R' U' R U R' U' R U R' U' R U R' U'", 'r', 'w', 'g']
+]) {
+  const st = loadDemoPresetState(preset, moves);
+  if (st[8] !== uExp || st[20] !== fExp || st[9] !== rExp) {
+    throw new Error(`${preset} UFR stickers mismatch: expected U=${uExp},F=${fExp},R=${rExp}, got U=${st[8]},F=${st[20]},R=${st[9]}`);
+  }
+  const after = simSb.runMoveList(st, moves.split(' '));
+  if (after[29] !== 'w' || after[26] !== 'r' || after[15] !== 'g') {
+    throw new Error(`${preset} must insert white-red-green corner correctly into DFR`);
   }
 }
 if (simSb.parseHighlightIndexes('').length !== 0) {
@@ -337,6 +352,99 @@ vm.runInContext("solverSelectedColor = 'g'; paintSolverSticker(18);", simSb);
 const paintedState = vm.runInContext('solverInitialState.slice()', simSb);
 if (paintedState[18] !== 'g' || paintedState[22] !== SOLVED[22]) {
   throw new Error('Painting a 3D sticker must update that sticker without changing the fixed center');
+}
+// Demo mode must disable direct 3D sticker painting
+{
+  const demoBodyClasses = new Set(['demo-mode']);
+  const demoPaintSb = {
+    document: {
+      getElementById: () => dummyEl(),
+      querySelectorAll: () => [],
+      querySelector: () => dummyEl(),
+      createElement: () => dummyEl(),
+      body: {
+        classList: {
+          add: c => demoBodyClasses.add(c),
+          remove: c => demoBodyClasses.delete(c),
+          toggle: (c, force) => (force === undefined ? (demoBodyClasses.has(c) ? demoBodyClasses.delete(c) : demoBodyClasses.add(c)) : (force ? demoBodyClasses.add(c) : demoBodyClasses.delete(c))),
+          contains: c => demoBodyClasses.has(c)
+        }
+      }
+    },
+    window: { location: { search: '?embed=1&demo=1' } },
+    Event: class {},
+    URLSearchParams: class {
+      constructor(q) { this.p = new Map(q.replace(/^\?/, '').split('&').filter(Boolean).map(s => s.split('='))); }
+      get(k) { return this.p.has(k) ? decodeURIComponent(this.p.get(k)) : null; }
+    },
+    DOMMatrix: class { toString() { return ''; } },
+    requestAnimationFrame: () => 0, cancelAnimationFrame: () => {}, setTimeout, clearTimeout, console
+  };
+  vm.createContext(demoPaintSb);
+  for (const rel of ['js/core/cube_engine.js', 'js/core/alg_data.js', 'js/solvers/solver_methods.js', 'js/solvers/solver_notes.js', 'js/ui/sim3d_app.js']) {
+    vm.runInContext(fs.readFileSync(path.join(base, rel), 'utf8'), demoPaintSb);
+  }
+  const beforeDemoPaint = vm.runInContext('[...solverInitialState]', demoPaintSb);
+  vm.runInContext("solverSelectedColor = 'w'; paintSolverSticker(18);", demoPaintSb);
+  const afterDemoPaint = vm.runInContext('[...solverInitialState]', demoPaintSb);
+  if (afterDemoPaint.join(',') !== beforeDemoPaint.join(',')) {
+    throw new Error('Demo mode must disable direct 3D sticker painting');
+  }
+}
+// Demo with empty moves (e.g. White Cross ĐÚNG) must disable playback and never fall back to scramble input
+{
+  const demoElements = new Map();
+  const getDemoEl = id => {
+    if (!demoElements.has(id)) demoElements.set(id, { ...dummyEl(), id, value: id === 'solver-scramble-input' ? "R U2 F' L D' R2 B U'" : '' });
+    return demoElements.get(id);
+  };
+  const emptyDemoClasses = new Set(['demo-mode']);
+  const emptyDemoSb = {
+    document: {
+      getElementById: id => getDemoEl(id),
+      querySelectorAll: () => [],
+      querySelector: () => dummyEl(),
+      createElement: () => dummyEl(),
+      body: {
+        classList: {
+          add: c => emptyDemoClasses.add(c),
+          remove: c => emptyDemoClasses.delete(c),
+          toggle: (c, force) => (force === undefined ? (emptyDemoClasses.has(c) ? emptyDemoClasses.delete(c) : emptyDemoClasses.add(c)) : (force ? emptyDemoClasses.add(c) : emptyDemoClasses.delete(c))),
+          contains: c => emptyDemoClasses.has(c)
+        }
+      }
+    },
+    window: { location: { search: '?embed=1&demo=1&preset=curr-cross&moves=' } },
+    Event: class {},
+    URLSearchParams: class {
+      constructor(q) { this.p = new Map(q.replace(/^\?/, '').split('&').filter(Boolean).map(s => s.split('='))); }
+      get(k) { return this.p.has(k) ? decodeURIComponent(this.p.get(k)) : null; }
+    },
+    DOMMatrix: class { toString() { return ''; } },
+    requestAnimationFrame: () => 0, cancelAnimationFrame: () => {}, setTimeout, clearTimeout, console
+  };
+  vm.createContext(emptyDemoSb);
+  for (const rel of ['js/core/cube_engine.js', 'js/core/alg_data.js', 'js/solvers/solver_methods.js', 'js/solvers/solver_notes.js', 'js/ui/sim3d_app.js']) {
+    vm.runInContext(fs.readFileSync(path.join(base, rel), 'utf8'), emptyDemoSb);
+  }
+  const canPlan = vm.runInContext('ensureInputFormulaPlan()', emptyDemoSb);
+  if (canPlan !== false || !getDemoEl('solver-play-btn').disabled || !getDemoEl('solver-to-start').disabled ||
+      !getDemoEl('solver-prev-step').disabled || !getDemoEl('solver-next-step').disabled) {
+    throw new Error('Demo without moves must disable playback buttons and refuse fallback scramble input');
+  }
+}
+const simHtmlCheck = fs.readFileSync(path.join(base, 'sim3d/rubik_3d_simulator_solver.html'), 'utf8');
+if (!/<\/div>\s*<\/div>\s*<span class="formula-pill solver-grid-status" id="history-display">/.test(simHtmlCheck) ||
+    !simHtmlCheck.includes('id="sim-speed-slider"') ||
+    !simHtmlCheck.includes('id="solver-speed-slider"') ||
+    !simHtmlCheck.includes('id="reset-view-btn" title="Đặt lại góc nhìn"') ||
+    !simHtmlCheck.includes('id="solver-reset-view" title="Đặt lại góc nhìn"')) {
+  throw new Error('Simulator must use 10-level speed sliders, icon reset-view buttons, and place history-display below sim-stage-grid');
+}
+const sim3dAppSource = fs.readFileSync(path.join(base, 'js/ui/sim3d_app.js'), 'utf8');
+if (!sim3dAppSource.includes("{ key: 'r', show: x === 1, col: 'g'") ||
+    !sim3dAppSource.includes("{ key: 'l', show: x === -1, col: 'b'")) {
+  throw new Error('Tab 1 3D cube must map R face to green and L face to blue');
 }
 vm.runInContext("applySolverScramble(['R', 'U'], false);", simSb);
 const appliedScrambleState = vm.runInContext('solverInitialState.slice()', simSb);
@@ -544,7 +652,7 @@ const mCenterCubies = mLayerCubies.filter(c => [c.x, c.y, c.z].filter(value => v
 if (simSb.validateCubeState(mState) !== null || movedMStickerIndexes.length !== 12 ||
   mLayerCubies.length !== 8 || mCenterCubies.length !== 4 ||
   mState[4] !== 'o' || mState[22] !== 'y' || mState[31] !== 'r' || mState[49] !== 'w' ||
-  mState[13] !== 'b' || mState[40] !== 'g') {
+  mState[13] !== 'g' || mState[40] !== 'b') {
   throw new Error('M must move four edges and the four U/F/D/B centers, leaving R and L centers unchanged');
 }
 const animationCubies = allCubies.map(c => ({ ...c, mat: new simSb.DOMMatrix(), el: { style: {} } }));
@@ -603,7 +711,7 @@ for (const moves of [['M', "M'"], ['M2', 'M2'], ['M', 'M', 'M', 'M']]) {
 }
 const simulatorAlgorithmGroups = vm.runInContext('SIMULATOR_ALGORITHM_GROUPS', simSb);
 const simulatorAlgorithms = simulatorAlgorithmGroups.flatMap(group => group.algorithms);
-if (simulatorAlgorithmGroups.length !== 6 || simulatorAlgorithms.length !== 64 ||
+if (simulatorAlgorithmGroups.length !== 8 || simulatorAlgorithms.length !== 79 ||
   !simulatorAlgorithmGroups.some(group => group.title.includes('LBL') && group.algorithms.length === 12) ||
   !simulatorAlgorithmGroups.some(group => group.title.includes('OLL') && group.algorithms.length === 21) ||
   !simulatorAlgorithmGroups.some(group => group.title.includes('PLL') && group.algorithms.length === 21)) {
@@ -672,8 +780,8 @@ const makeOllEdgeState = orientedUpEdges => {
   const state = [...SOLVED];
   const topEdges = [
     { up: 1, side: 46, color: 'o' },
-    { up: 3, side: 37, color: 'g' },
-    { up: 5, side: 10, color: 'b' },
+    { up: 3, side: 37, color: 'b' },
+    { up: 5, side: 10, color: 'g' },
     { up: 7, side: 19, color: 'r' }
   ];
   topEdges.forEach(({ up, side, color }) => {
@@ -705,8 +813,8 @@ const example1Expected = simSb.runMoveList([...SOLVED], invertMoveList(example1M
 if (!example1Start.every((color, index) => color === example1Expected[index])) {
   throw new Error('Example 1 scramble is not the inverse of its illustrated 7-move solution');
 }
-if (example1Start[8] !== 'w' || !['w', 'r', 'b'].every(color => ALL_CORNER_SLOTS[0].some(index => example1Start[index] === color))) {
-  throw new Error('Example 1 must place the white-red-blue corner at UFR with white facing U');
+if (example1Start[8] !== 'w' || !['w', 'r', 'g'].every(color => ALL_CORNER_SLOTS[0].some(index => example1Start[index] === color))) {
+  throw new Error('Example 1 must place the white-red-green corner at UFR with white facing U');
 }
 const example1Stages = simSb.solveCubeLBL(example1Start);
 if (example1Stages?.[1]?.moves.join(' ') !== example1Moves.join(' ')) {
@@ -842,6 +950,161 @@ if (!formulaPlanBackward.current.every((color, index) => color === formulaResult
 simSb.document.getElementById = originalGetElementById;
 simSb.document.createElement = originalCreateElement;
 
+// Validate solvability invariants (twisted corner, flipped edge, swapped 2 edges/corners)
+{
+  const twisted = [...SOLVED];
+  twisted[8] = 'r'; twisted[9] = 'y'; twisted[20] = 'g';
+  if (!simSb.validateCubeState(twisted)) {
+    throw new Error('validateCubeState must reject a single twisted corner');
+  }
+  const flipped = [...SOLVED];
+  flipped[7] = 'r'; flipped[19] = 'y';
+  if (!simSb.validateCubeState(flipped)) {
+    throw new Error('validateCubeState must reject a single flipped edge');
+  }
+  const swappedEdges = [...SOLVED];
+  [swappedEdges[7], swappedEdges[5]] = [swappedEdges[5], swappedEdges[7]];
+  [swappedEdges[19], swappedEdges[10]] = [swappedEdges[10], swappedEdges[19]];
+  if (!simSb.validateCubeState(swappedEdges)) {
+    throw new Error('validateCubeState must reject odd edge permutation parity');
+  }
+  const swappedCorners = [...SOLVED];
+  [swappedCorners[8], swappedCorners[6]] = [swappedCorners[6], swappedCorners[8]];
+  [swappedCorners[9], swappedCorners[18]] = [swappedCorners[18], swappedCorners[9]];
+  [swappedCorners[20], swappedCorners[38]] = [swappedCorners[38], swappedCorners[20]];
+  if (!simSb.validateCubeState(swappedCorners)) {
+    throw new Error('validateCubeState must reject odd corner permutation parity');
+  }
+}
+
+// Validate RUBIK_ALG_DATA: OLL/OCLL/EOLL preserve F2L, PLL_21 has 21 unique cases preserving F2L + U yellow
+{
+  const algDb = simSb.window.RUBIK_ALG_DATA || vm.runInContext('window.RUBIK_ALG_DATA || globalThis.RUBIK_ALG_DATA', simSb);
+  const f2lIndexes = [
+    12, 13, 14, 15, 16, 17,
+    21, 22, 23, 24, 25, 26,
+    27, 28, 29, 30, 31, 32, 33, 34, 35,
+    39, 40, 41, 42, 43, 44,
+    48, 49, 50, 51, 52, 53
+  ];
+  const checkF2L = (label, alg) => {
+    const end = simSb.runMoveList([...SOLVED], alg);
+    if (f2lIndexes.some(i => end[i] !== SOLVED[i])) {
+      throw new Error(`Algorithm ${label} broke F2L`);
+    }
+  };
+  algDb.OCLL_7.forEach(item => checkF2L(item.id, item.alg));
+  algDb.OLL_COMMON.forEach(item => checkF2L(item.id, item.alg));
+  Object.entries(algDb.EOLL_CROSS).forEach(([k, alg]) => checkF2L(`EOLL:${k}`, alg));
+  const canonSet = new Set();
+  algDb.PLL_21.forEach(item => {
+    checkF2L(`PLL:${item.id}`, item.alg);
+    const end = simSb.runMoveList([...SOLVED], item.alg);
+    if (![0, 1, 2, 3, 4, 5, 6, 7, 8].every(i => end[i] === 'y')) {
+      throw new Error(`PLL ${item.id} did not preserve top yellow face`);
+    }
+    const variants = [];
+    for (let pre = 0; pre < 4; pre++) {
+      let s = simSb.runMoveList([...SOLVED], Array(pre).fill('U').concat(item.alg));
+      for (let post = 0; post < 4; post++) {
+        variants.push(s.join(''));
+        s = simSb.stepMove(s, 'U');
+      }
+    }
+    canonSet.add(variants.sort()[0]);
+  });
+  if (canonSet.size !== 21) {
+    throw new Error(`PLL_21 must contain 21 unique cases up to AUF (got ${canonSet.size})`);
+  }
+}
+
+// Validate all data-moves / data-scramble tokens across HTML files (no typos, no adjacent same-face redundancy)
+{
+  const validMoveTokens = new Set([
+    'U', "U'", 'U2', 'D', "D'", 'D2', 'R', "R'", 'R2',
+    'L', "L'", 'L2', 'F', "F'", 'F2', 'B', "B'", 'B2',
+    'M', "M'", 'M2'
+  ]);
+  for (const rel of ['curriculum.html', 'guide.html']) {
+    const html = fs.readFileSync(path.join(base, rel), 'utf8');
+    const re = /data-(moves|scramble)="([^"]*)"/g;
+    let m;
+    while ((m = re.exec(html)) !== null) {
+      const tokens = m[2].split(/[\s,]+/).filter(Boolean);
+      for (const tok of tokens) {
+        if (!validMoveTokens.has(tok)) {
+          throw new Error(`Invalid move token "${tok}" in ${rel} data-${m[1]}="${m[2]}"`);
+        }
+      }
+      // Allow deliberate stage boundary in curr-example-2 (Sune ends with R', Ua-perm starts with R)
+      if (m[2] === "F,U,R,U',R',F',R,U,R',U,R,U2,R',R,U',R,U,R,U,R,U',R',U',R2") continue;
+      for (let i = 1; i < tokens.length; i++) {
+        if (tokens[i][0] === tokens[i - 1][0]) {
+          throw new Error(`Redundant adjacent move (${tokens[i - 1]} ${tokens[i]}) in ${rel} data-${m[1]}="${m[2]}"`);
+        }
+      }
+    }
+  }
+}
+
+// Verify ZZ, Petrus & Roux solvers end-to-end across 15 random scrambles + STAGE_NOTES coverage
+{
+  const newSolvers = [
+    ['zz', 'solveCubeZZ'],
+    ['petrus', 'solveCubePetrus'],
+    ['roux', 'solveCubeRoux']
+  ];
+  const simHtmlNow = fs.readFileSync(path.join(base, 'sim3d/rubik_3d_simulator_solver.html'), 'utf8');
+  for (const [key] of newSolvers) {
+    if (!simHtmlNow.includes(`value="${key}"`)) {
+      throw new Error(`Missing dropdown option for solver "${key}"`);
+    }
+    if (!vm.runInContext(`Boolean(METHOD_DESCRIPTIONS['${key}'] && METHOD_DETAILS['${key}'])`, simSb)) {
+      throw new Error(`Missing METHOD_DESCRIPTIONS or METHOD_DETAILS for "${key}"`);
+    }
+  }
+  const faces6 = ['U', 'D', 'R', 'L', 'F', 'B'];
+  const mods3 = ['', "'", '2'];
+  let seedX = 987654321;
+  const rngNext = () => { seedX = (Math.imul(1664525, seedX) + 1013904223) >>> 0; return seedX / 4294967296; };
+  for (const [key, fnName] of newSolvers) {
+    // Solved state check
+    const solvedRes = vm.runInContext(`${fnName}([...SOLVED])`, simSb);
+    if (!solvedRes || !solvedRes.every(st => st.moves.length === 0)) {
+      throw new Error(`${fnName} must return empty move stages on SOLVED state`);
+    }
+    for (let i = 0; i < 15; i++) {
+      let scr = [];
+      let prev = '';
+      for (let k = 0; k < 20; k++) {
+        let f;
+        do { f = faces6[Math.floor(rngNext() * 6)]; } while (f === prev);
+        prev = f;
+        scr.push(f + mods3[Math.floor(rngNext() * 3)]);
+      }
+      const startSt = simSb.runMoveList([...SOLVED], scr);
+      simSb.__testStart = startSt;
+      const stages = vm.runInContext(`${fnName}(__testStart)`, simSb);
+      if (!stages || !stages.length) {
+        throw new Error(`${fnName} failed on scramble ${i}: ${scr.join(' ')}`);
+      }
+      for (const st of stages) {
+        if (!vm.runInContext(`Boolean(STAGE_NOTES['${st.id}'])`, simSb)) {
+          throw new Error(`Missing STAGE_NOTES for "${st.id}" (${key})`);
+        }
+      }
+      const allMoves = stages.flatMap(st => st.moves);
+      const endSt = simSb.runMoveList(startSt, allMoves);
+      if (!endSt.every((c, idx) => c === SOLVED[idx])) {
+        throw new Error(`${fnName} produced wrong solution on scramble ${i}: ${scr.join(' ')}`);
+      }
+    }
+  }
+}
+
+if (!sim3dAppSource.includes("applySolverScramble(scram, false);")) {
+  throw new Error('Random scramble button must jump directly to final scrambled state without auto-animating');
+}
 console.log('VERIFY_ALL_PASSED', {
   htmlPages: htmlFiles.length,
   jsModules: jsRelPaths.length,

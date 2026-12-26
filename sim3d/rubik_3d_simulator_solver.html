@@ -35,7 +35,6 @@
         <div class="diagram-box">
           <div class="diagram-header">
             <div class="diagram-title">Khối Rubik 3D tương tác &amp; Bản trải 6 mặt</div>
-            <div><span class="formula-pill" id="history-display">Lịch sử: (chưa xoay)</span></div>
           </div>
 
           <div class="sim-stage-grid">
@@ -45,11 +44,10 @@
                 <div class="cube3d-pivot" id="cube3d-pivot"></div>
               </div>
               <div class="cube3d-toolbar">
-                <span>Tốc độ:</span>
-                <button class="speed-btn active" data-speed="900">Chậm</button>
-                <button class="speed-btn" data-speed="750">Vừa</button>
-                <button class="speed-btn" data-speed="420">Nhanh</button>
-                <button class="speed-btn" id="reset-view-btn">Đặt lại góc nhìn</button>
+                <label for="sim-speed-slider">Tốc độ:</label>
+                <input type="range" class="speed-slider" id="sim-speed-slider" min="1" max="10" step="1" value="3" aria-label="Tốc độ xoay mô phỏng 3D (10 cấp)" />
+                <span class="speed-level" id="sim-speed-value">3/10</span>
+                <button type="button" class="speed-btn icon-reset-btn" id="reset-view-btn" title="Đặt lại góc nhìn" aria-label="Đặt lại góc nhìn">↺</button>
               </div>
               <div style="font-size:12px; color:var(--muted); text-align:center;">
                 Mẹo: Kéo trên khối 3D để soi mặt Đáy (<code>D</code>) và mặt Sau (<code>B</code>).
@@ -62,10 +60,11 @@
               <div style="font-size: 13.5px; color: #334155;">
                 <strong>Chú thích màu chuẩn:</strong>
                 <strong>U (Trên):</strong> Vàng • <strong>D (Dưới):</strong> Trắng • <strong>F (Trước):</strong> Đỏ •
-                <strong>R (Phải):</strong> Xanh dương • <strong>L (Trái):</strong> Xanh lá • <strong>B (Sau):</strong> Cam
+                <strong>R (Phải):</strong> Xanh lá • <strong>L (Trái):</strong> Xanh dương • <strong>B (Sau):</strong> Cam
               </div>
             </div>
           </div>
+          <span class="formula-pill solver-grid-status" id="history-display">Lịch sử: (chưa xoay)</span>
 
           <div class="trace-box" id="move-trace" style="width:100%;">
             <strong>Suy luận chuyển động:</strong> Chọn một nước xoay (ví dụ <code>R</code>, <code>U</code>,
@@ -105,10 +104,10 @@
             <div id="sim-algorithm-library"></div>
           </details>
           <p style="font-size:13px; color:var(--muted); margin:8px 0 0;">
-            <em>Lưu ý hệ màu:</em> Bản minh họa quy ước <code>F</code> = Đỏ, <code>R</code> = Xanh dương khi
-            <code>U</code> = Vàng. Trên khối Rubik chuẩn quốc tế (BOY), khi <code>U</code> = Vàng và <code>F</code> = Đỏ
-            thì <code>R</code> là Xanh lá — các quy tắc xoay và công thức vẫn hoàn toàn giống nhau vì luôn lấy
-            <strong>tâm</strong> làm chuẩn.
+            <em>Lưu ý hệ màu:</em> Bản minh họa dùng hệ màu chuẩn quốc tế (BOY): <code>U</code> = Vàng,
+            <code>D</code> = Trắng, <code>F</code> = Đỏ, <code>R</code> = Xanh lá, <code>L</code> = Xanh dương,
+            <code>B</code> = Cam. Dù bộ Rubik của bạn khác cách đặt màu, các quy tắc xoay và công thức vẫn hoàn toàn
+            giống nhau vì luôn lấy <strong>tâm</strong> làm chuẩn.
           </p>
         </div>
       </div>
@@ -131,10 +130,10 @@
           <div class="palette-row">
             <span style="font-size:13.5px; font-weight:600; color:#334155;">Chọn màu rồi bấm sticker trên khối 3D hoặc bản trải (trừ 6 tâm cố định):</span>
             <button class="palette-swatch y active" data-color="y" title="Vàng (U)">U</button>
-            <button class="palette-swatch b" data-color="b" title="Xanh dương (R)">R</button>
+            <button class="palette-swatch g" data-color="g" title="Xanh lá (R)">R</button>
             <button class="palette-swatch r" data-color="r" title="Đỏ (F)">F</button>
             <button class="palette-swatch w" data-color="w" title="Trắng (D)">D</button>
-            <button class="palette-swatch g" data-color="g" title="Xanh lá (L)">L</button>
+            <button class="palette-swatch b" data-color="b" title="Xanh dương (L)">L</button>
             <button class="palette-swatch o" data-color="o" title="Cam (B)">B</button>
           </div>
 
@@ -152,11 +151,10 @@
                 <button class="move-btn secondary" id="solver-next-step" title="Tiến 1 bước">▶</button>
               </div>
               <div class="cube3d-toolbar">
-                <span>Tốc độ:</span>
-                <button class="speed-btn solver-speed-btn active" data-speed="850">Chậm</button>
-                <button class="speed-btn solver-speed-btn" data-speed="700">Vừa</button>
-                <button class="speed-btn solver-speed-btn" data-speed="380">Nhanh</button>
-                <button class="speed-btn" id="solver-reset-view">Đặt lại góc nhìn</button>
+                <label for="solver-speed-slider">Tốc độ:</label>
+                <input type="range" class="speed-slider" id="solver-speed-slider" min="1" max="10" step="1" value="3" aria-label="Tốc độ xoay giải 3D (10 cấp)" />
+                <span class="speed-level" id="solver-speed-value">3/10</span>
+                <button type="button" class="speed-btn icon-reset-btn" id="solver-reset-view" title="Đặt lại góc nhìn" aria-label="Đặt lại góc nhìn">↺</button>
               </div>
             </div>
 
@@ -176,10 +174,13 @@
             <div style="display:flex; gap:8px; align-items:stretch; margin-bottom:10px; flex-wrap:wrap;">
               <select id="solver-method-select"
                 style="flex:1 1 260px; min-width:0; padding:8px 10px; border:1px solid #cbd5e1; border-radius:8px; font-size:13.5px; font-weight:600; color:#0f172a; background:#ffffff;">
-                <option value="lbl">1. LBL — Từng tầng cơ bản (7 bước, dễ nhớ)</option>
-                <option value="cfop">2. CFOP — Thi đấu tốc độ (Cross → F2L → 2-Look OLL/PLL)</option>
-                <option value="keyhole">3. Keyhole — Tư duy khe trống (tối ưu tầng 2)</option>
-                <option value="corners">4. Corners-First — Giải 8 góc trước → 12 cạnh sau</option>
+                <option value="lbl">1. LBL — Từng tầng cơ bản (dễ học nhất)</option>
+                <option value="keyhole">2. Keyhole — Tư duy khe trống (nâng cấp từ LBL)</option>
+                <option value="corners">3. Corners-First — Giải 8 góc trước → 12 cạnh sau</option>
+                <option value="cfop">4. CFOP — Thi đấu tốc độ (Cross → F2L → OLL → Full PLL)</option>
+                <option value="roux">5. Roux — Blockbuilding &amp; M-slice (FB → SB → CMLL → LSE)</option>
+                <option value="petrus">6. Petrus — Block 2×2×2 → 2×2×3 → EO → F2L (R, U)</option>
+                <option value="zz">7. ZZ — EOLine (12 cạnh) → ZZF2L (R, U, L) → OCLL/PLL</option>
               </select>
               <button class="move-btn secondary" id="solver-method-detail-btn" type="button"
                 style="white-space:nowrap; font-size:13px; padding:8px 12px;">
@@ -213,7 +214,7 @@
         <!-- Comparison of Solving Methods -->
         <div class="diagram-box method-compare-box">
           <div class="diagram-header">
-            <div class="diagram-title">So sánh 4 phương pháp giải trong mô phỏng 3D</div>
+            <div class="diagram-title">So sánh 7 phương pháp giải trong mô phỏng 3D</div>
             <span class="formula-pill">Cùng 1 trạng thái — khác tư duy &amp; số bước</span>
           </div>
           <div style="overflow-x:auto;">
@@ -231,29 +232,44 @@
                   <td><strong>1. LBL (Layer-by-Layer)</strong></td>
                   <td>Xây từng tầng một (Đáy → Giữa → Đỉnh). Tầng cuối tách riêng tạo thập, xếp cạnh, xếp góc, lật góc.
                   </td>
-                  <td>~120–190 bước</td>
+                  <td>~125 bước (90–151)</td>
                   <td>Người mới bắt đầu — ít phải nhận diện mẫu phức tạp.</td>
                 </tr>
                 <tr>
-                  <td><strong>2. CFOP (Cross–F2L–OLL–PLL)</strong></td>
-                  <td>Ghép <strong>cặp góc-cạnh (F2L)</strong> để hoàn thành tầng 1 &amp; 2 cùng lúc, rồi dùng 2-Look
-                    OLL/PLL xử lý tầng 3.</td>
-                  <td>~75–95 bước</td>
+                  <td><strong>2. Keyhole (Khe trống)</strong></td>
+                  <td>Giải 3 góc tầng 1, chừa 1 góc trống làm <strong>khe làm việc</strong> để nhét nhanh 3 cạnh tầng 2 chỉ trong 3–4 nước, rồi hoàn thiện tầng cuối bằng OLL/PLL.</td>
+                  <td>~78 bước (61–97)</td>
+                  <td>Người đã biết LBL và thích tư duy suy luận trực quan.</td>
+                </tr>
+                <tr>
+                  <td><strong>3. Corners-First (Góc trước)</strong></td>
+                  <td>Hoàn thiện toàn bộ <strong>8 viên góc</strong> trước, sau đó dùng các tổ hợp bảo toàn góc để đưa <strong>12 viên cạnh</strong> về chỗ.</td>
+                  <td>~333 bước (cổ điển)</td>
+                  <td>Người muốn hiểu sâu bản chất bất biến của góc và cạnh.</td>
+                </tr>
+                <tr>
+                  <td><strong>4. CFOP (Cross–F2L–OLL–PLL)</strong></td>
+                  <td>Ghép <strong>cặp góc-cạnh (F2L)</strong> để hoàn thành tầng 1 &amp; 2 cùng lúc, rồi dùng OLL (1-Look rút gọn / 2-Look dự phòng) &amp; Full 21 PLL xử lý tầng 3.</td>
+                  <td>~65 bước (47–80)</td>
                   <td>Người muốn giảm gần một nửa số nước xoay và luyện tốc độ.</td>
                 </tr>
                 <tr>
-                  <td><strong>3. Keyhole (Khe trống)</strong></td>
-                  <td>Giải 3 góc tầng 1, chừa 1 góc trống làm <strong>khe làm việc</strong> để nhét nhanh 3 cạnh tầng 2
-                    chỉ trong 3–4 nước.</td>
-                  <td>~110–155 bước</td>
-                  <td>Người thích tư duy suy luận trực quan thay vì thuộc nhiều công thức.</td>
+                  <td><strong>5. Roux (FB–SB–CMLL–LSE)</strong></td>
+                  <td>Dựng <strong>2 khối 1×2×3</strong> trái/phải, giải 4 góc tầng trên (CMLL) rồi giải 6 cạnh cuối (LSE) chỉ bằng <code>M, U</code>.</td>
+                  <td>~86 bước (64–108)</td>
+                  <td>Người thích lát giữa <code>M</code> mượt, ít công thức cứng và tư duy khác CFOP.</td>
                 </tr>
                 <tr>
-                  <td><strong>4. Corners-First (Góc trước)</strong></td>
-                  <td>Hoàn thiện toàn bộ <strong>8 viên góc</strong> trước, sau đó dùng các tổ hợp bảo toàn góc để đưa
-                    <strong>12 viên cạnh</strong> về chỗ.</td>
-                  <td>Phương pháp cổ điển</td>
-                  <td>Người muốn hiểu sâu bản chất bất biến của góc và cạnh.</td>
+                  <td><strong>6. Petrus (Blockbuilding + EO)</strong></td>
+                  <td>Xây khối <strong>2×2×2 → 2×2×3</strong> → định hướng 7 cạnh còn lại → hoàn thiện F2L chỉ bằng <code>R, U</code>.</td>
+                  <td>~76 bước (57–95)</td>
+                  <td>Người thích tư duy khối (blockbuilding), giải ít bước (FMC) và xoay tay phải.</td>
+                </tr>
+                <tr>
+                  <td><strong>7. ZZ (EOLine–ZZF2L–LL)</strong></td>
+                  <td>Định hướng cả <strong>12 cạnh</strong> ngay đầu (EOLine), hoàn thiện ZZF2L thuần <code>R, U, L</code> rồi giải OCLL &amp; PLL.</td>
+                  <td>~65 bước (50–74)</td>
+                  <td>Người muốn bỏ F/B/rotation khi giải F2L và luôn có sẵn dấu thập Vàng.</td>
                 </tr>
               </tbody>
             </table>

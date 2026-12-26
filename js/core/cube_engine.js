@@ -1,8 +1,8 @@
 // Core 3x3 Cube State, Move Execution & Algebraic Simplification
 
 const SOLVED = [
-  ...'yyyyyyyyy', ...'bbbbbbbbb', ...'rrrrrrrrr',
-  ...'wwwwwwwww', ...'ggggggggg', ...'ooooooooo'
+  ...'yyyyyyyyy', ...'ggggggggg', ...'rrrrrrrrr',
+  ...'wwwwwwwww', ...'bbbbbbbbb', ...'ooooooooo'
 ];
 let state = [...SOLVED];
 let historyMoves = [];
@@ -122,9 +122,9 @@ let historyMoves = [];
 const ALL18_MOVES = ['U', "U'", 'U2', 'D', "D'", 'D2', 'R', "R'", 'R2', 'L', "L'", 'L2', 'F', "F'", 'F2', 'B', "B'", 'B2'];
 const CROSS_EDGES_DEF = [
   { idx: [28, 25], want: ['w', 'r'] },
-  { idx: [32, 16], want: ['w', 'b'] },
+  { idx: [32, 16], want: ['w', 'g'] },
   { idx: [34, 52], want: ['w', 'o'] },
-  { idx: [30, 43], want: ['w', 'g'] }
+  { idx: [30, 43], want: ['w', 'b'] }
 ];
 const ALL_EDGE_SLOTS = [
   [7, 19], [5, 10], [1, 46], [3, 37],
@@ -240,6 +240,70 @@ const CENTER_STICKER_INDEXES = [4, 13, 22, 31, 40, 49];
   }
   return null;
 }
+ function countPermInversions(perm) {
+  let inv = 0;
+  for (let i = 0; i < perm.length; i++) {
+    for (let j = i + 1; j < perm.length; j++) {
+      if (perm[i] > perm[j]) inv++;
+    }
+  }
+  return inv;
+}
+ function isCubeSolvable(st) {
+  // Align centers via M-slice first so orientation/permutation invariants hold in the standard frame
+  const alignMoves = getCenterAlignmentMoves(st);
+  if (!alignMoves) return { ok: false, reason: 'center' };
+  const s = alignMoves.length ? runMoveList(st, alignMoves) : st;
+
+  // 1. Corner permutation & orientation sum mod 3 === 0
+  const expectedCorners = ALL_CORNER_SLOTS.map(([a, b, c]) => [SOLVED[a], SOLVED[b], SOLVED[c]]);
+  const cornerPerm = [];
+  let coSum = 0;
+  for (let i = 0; i < 8; i++) {
+    const [a, b, c] = ALL_CORNER_SLOTS[i];
+    const k = findCornerKey(s, expectedCorners[i]);
+    if (k < 0) return { ok: false, reason: 'corner' };
+    cornerPerm.push(Math.floor(k / 3));
+    const slot = [s[a], s[b], s[c]];
+    const udPos = slot.findIndex(col => col === 'y' || col === 'w');
+    if (udPos < 0) return { ok: false, reason: 'corner' };
+    coSum += udPos;
+  }
+  if (coSum % 3 !== 0) {
+    return { ok: false, reason: 'corner-orient' };
+  }
+
+  // 2. Edge permutation & orientation sum mod 2 === 0 (U/D slots check U/D face; E-slice slots check F/B face)
+  const expectedEdges = ALL_EDGE_SLOTS.map(([a, b]) => [SOLVED[a], SOLVED[b]]);
+  const edgePerm = [];
+  let eoSum = 0;
+  const fbFaces = new Set([18, 19, 20, 21, 22, 23, 24, 25, 26, 45, 46, 47, 48, 49, 50, 51, 52, 53]);
+  const udFaces = new Set([0, 1, 2, 3, 4, 5, 6, 7, 8, 27, 28, 29, 30, 31, 32, 33, 34, 35]);
+  for (let i = 0; i < 12; i++) {
+    const [a, b] = ALL_EDGE_SLOTS[i];
+    const k = findEdgeKey(s, expectedEdges[i]);
+    if (k < 0) return { ok: false, reason: 'edge' };
+    edgePerm.push(Math.floor(k / 2));
+    const c0 = s[a], c1 = s[b];
+    const udIdx = (c0 === 'y' || c0 === 'w') ? 0 : (c1 === 'y' || c1 === 'w') ? 1 : -1;
+    const primaryIdx = udIdx >= 0 ? udIdx : ((c0 === 'r' || c0 === 'o') ? 0 : 1);
+    const primaryFace = primaryIdx === 0 ? a : b;
+    const isUDSlot = i < 4 || i >= 8;
+    const good = isUDSlot ? udFaces.has(primaryFace) : fbFaces.has(primaryFace);
+    if (!good) eoSum += 1;
+  }
+  if (eoSum % 2 !== 0) {
+    return { ok: false, reason: 'edge-orient' };
+  }
+
+  // 3. Permutation parity: corner inversions % 2 === edge inversions % 2
+  const cpParity = countPermInversions(cornerPerm) % 2;
+  const epParity = countPermInversions(edgePerm) % 2;
+  if (cpParity !== epParity) {
+    return { ok: false, reason: 'parity' };
+  }
+  return { ok: true };
+}
  function validateCubeState(st) {
   const counts = { y: 0, b: 0, r: 0, w: 0, g: 0, o: 0 };
   st.forEach(c => { if (counts[c] !== undefined) counts[c]++; });
@@ -250,17 +314,30 @@ const CENTER_STICKER_INDEXES = [4, 13, 22, 31, 40, 49];
     return 'Màu tâm không ở một trong các vị trí có thể đạt được bằng phép xoay M.';
   }
   // Check all 12 edges exist as valid pairs
-  const expectedEdges = ['yr', 'yb', 'yo', 'yg', 'rb', 'bo', 'og', 'gr', 'wr', 'wb', 'wo', 'wg']
+  const expectedEdges = ['yr', 'yg', 'yo', 'yb', 'rg', 'go', 'ob', 'br', 'wr', 'wg', 'wo', 'wb']
     .map(p => p.split('').sort().join('')).sort();
   const gotEdges = ALL_EDGE_SLOTS.map(([a, b]) => [st[a], st[b]].sort().join('')).sort();
   if (expectedEdges.join(',') !== gotEdges.join(',')) {
     return 'Các mảnh cạnh không hợp lệ (có cạnh bị trùng màu hoặc không tồn tại trên khối 3x3).';
   }
-  const expectedCorners = ['yrb', 'yrg', 'yog', 'ybo', 'wrb', 'wrg', 'wog', 'wbo']
+  const expectedCorners = ['yrg', 'yrb', 'yob', 'ygo', 'wrg', 'wrb', 'wob', 'wgo']
     .map(p => p.split('').sort().join('')).sort();
   const gotCorners = ALL_CORNER_SLOTS.map(([a, b, c]) => [st[a], st[b], st[c]].sort().join('')).sort();
   if (expectedCorners.join(',') !== gotCorners.join(',')) {
     return 'Các mảnh góc không hợp lệ (có góc bị trùng màu hoặc không tồn tại trên khối 3x3).';
+  }
+  const solvability = isCubeSolvable(st);
+  if (!solvability.ok) {
+    if (solvability.reason === 'corner-orient') {
+      return 'Trạng thái không thể giải: có góc bị xoắn lệch (tổng hướng 8 góc không chia hết cho 3).';
+    }
+    if (solvability.reason === 'edge-orient') {
+      return 'Trạng thái không thể giải: có cạnh bị lật ngược (tổng hướng 12 cạnh là số lẻ).';
+    }
+    if (solvability.reason === 'parity') {
+      return 'Trạng thái không thể giải: sai parity hoán vị (không thể đổi lẻ 2 góc hoặc 2 cạnh trên khối 3x3).';
+    }
+    return 'Trạng thái khối Rubik không thể giải được.';
   }
   return null;
 }

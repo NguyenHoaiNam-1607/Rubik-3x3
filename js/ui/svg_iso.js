@@ -41,16 +41,28 @@ function createIsoCubeSVG(U, F, R, overlaySVG = '') {
       polys += `<polygon points="${p}" fill="${col}" stroke="#0f172a" stroke-width="2" stroke-linejoin="round"/>`;
     }
   }
-   const scopedOverlay = overlaySVG
+  const scopedOverlay = overlaySVG
     .replace(/url\(#arrowDark\)/g, `url(#arrowDark-${uid})`)
-    .replace(/url\(#arrowBlue\)/g, `url(#arrowBlue-${uid})`);
+    .replace(/url\(#arrowBlue\)/g, `url(#arrowBlue-${uid})`)
+    .replace(/<path\b([^>]*?)\s+marker-end="url\(#arrow(?:Dark|Blue)-\d+\)"([^>]*?)\/>/g, (full, a, b) => {
+      const dMatch = full.match(/\bd="([^"]+)"/);
+      const halo = dMatch
+        ? `<path d="${dMatch[1]}" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity="0.92"/>`
+        : '';
+      const boosted = full
+        .replace(/stroke="#1d4ed8"/g, 'stroke="#7c3aed"')
+        .replace(/stroke-width="2\.5"/g, 'stroke-width="3.2"')
+        .replace(/stroke-width="3(\.5)?"/g, 'stroke-width="3.8"')
+        .replace(/fill="none"/, 'fill="none" stroke-linecap="round" stroke-linejoin="round"');
+      return halo + boosted;
+    });
    return `<svg width="260" height="190" viewBox="0 0 260 190" xmlns="http://www.w3.org/2000/svg">
     <defs>
-      <marker id="arrowDark-${uid}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-        <path d="M 0 0 L 10 5 L 0 10 z" fill="#0f172a"/>
+      <marker id="arrowDark-${uid}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+        <path d="M 0 0 L 10 5 L 0 10 z" fill="#0f172a" stroke="#ffffff" stroke-width="1" stroke-linejoin="round"/>
       </marker>
-      <marker id="arrowBlue-${uid}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-        <path d="M 0 0 L 10 5 L 0 10 z" fill="#1d4ed8"/>
+      <marker id="arrowBlue-${uid}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M 0 0 L 10 5 L 0 10 z" fill="#7c3aed" stroke="#ffffff" stroke-width="1" stroke-linejoin="round"/>
       </marker>
     </defs>
     ${polys}
@@ -62,7 +74,7 @@ function createIsoCubeSVG(U, F, R, overlaySVG = '') {
   document.getElementById('svg-sec1-center').innerHTML = createIsoCubeSVG(
     ['n', 'n', 'n', 'n', 'y', 'n', 'n', 'n', 'n'],
     ['n', 'n', 'n', 'n', 'r', 'n', 'n', 'n', 'n'],
-    ['n', 'n', 'n', 'n', 'b', 'n', 'n', 'n', 'n'],
+    ['n', 'n', 'n', 'n', 'g', 'n', 'n', 'n', 'n'],
     `<rect x="8" y="12" width="62" height="22" rx="6" fill="#0f172a"/>
      <text x="39" y="27" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fef08a">6 TÂM</text>`
   );
@@ -76,7 +88,7 @@ function createIsoCubeSVG(U, F, R, overlaySVG = '') {
    document.getElementById('svg-sec1-corner').innerHTML = createIsoCubeSVG(
     ['n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'y'],
     ['n', 'n', 'r', 'n', 'n', 'n', 'n', 'n', 'n'],
-    ['b', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n'],
+    ['g', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n'],
     `<rect x="8" y="12" width="64" height="22" rx="6" fill="#0f172a"/>
      <text x="40" y="27" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fef08a">8 GÓC</text>`
   );
@@ -84,7 +96,7 @@ function createIsoCubeSVG(U, F, R, overlaySVG = '') {
   document.getElementById('svg-not-u').innerHTML = createIsoCubeSVG(
     ['y', 'y', 'y', 'y', 'y', 'y', 'y', 'y', 'y'],
     ['r', 'r', 'r', 'n', 'n', 'n', 'n', 'n', 'n'],
-    ['b', 'b', 'b', 'n', 'n', 'n', 'n', 'n', 'n'],
+    ['g', 'g', 'g', 'n', 'n', 'n', 'n', 'n', 'n'],
     `<path d="M 96 46 Q 130 24 164 46" fill="none" stroke="#1d4ed8" stroke-width="3" marker-end="url(#arrowBlue)"/>
      <path d="M 96 56 Q 130 74 164 56" fill="none" stroke="#0f172a" stroke-width="2.5" stroke-dasharray="4,3" marker-end="url(#arrowDark)"/>
      <rect x="114" y="2" width="32" height="20" rx="5" fill="#0f172a"/>
@@ -95,7 +107,7 @@ function createIsoCubeSVG(U, F, R, overlaySVG = '') {
    document.getElementById('svg-not-d').innerHTML = createIsoCubeSVG(
     ['n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n'],
     ['n', 'n', 'n', 'n', 'n', 'n', 'r', 'r', 'r'],
-    ['n', 'n', 'n', 'n', 'n', 'n', 'b', 'b', 'b'],
+    ['n', 'n', 'n', 'n', 'n', 'n', 'g', 'g', 'g'],
     `<path d="M 84 150 Q 130 176 176 150" fill="none" stroke="#1d4ed8" stroke-width="3" marker-end="url(#arrowBlue)"/>
      <path d="M 176 132 Q 130 156 84 132" fill="none" stroke="#0f172a" stroke-width="2.5" stroke-dasharray="4,3" marker-end="url(#arrowDark)"/>
      <rect x="114" y="166" width="32" height="20" rx="5" fill="#0f172a"/>
@@ -106,7 +118,7 @@ function createIsoCubeSVG(U, F, R, overlaySVG = '') {
    document.getElementById('svg-not-r').innerHTML = createIsoCubeSVG(
     ['n', 'n', 'y', 'n', 'n', 'y', 'n', 'n', 'y'],
     ['n', 'n', 'r', 'n', 'n', 'r', 'n', 'n', 'r'],
-    ['b', 'b', 'b', 'b', 'b', 'b', 'b', 'b', 'b'],
+    ['g', 'g', 'g', 'g', 'g', 'g', 'g', 'g', 'g'],
     `<path d="M 146 136 Q 150 88 182 80" fill="none" stroke="#1d4ed8" stroke-width="3" marker-end="url(#arrowBlue)"/>
      <path d="M 184 106 Q 166 138 144 146" fill="none" stroke="#0f172a" stroke-width="2.5" stroke-dasharray="4,3" marker-end="url(#arrowDark)"/>
      <rect x="198" y="64" width="32" height="20" rx="5" fill="#0f172a"/>
@@ -128,7 +140,7 @@ function createIsoCubeSVG(U, F, R, overlaySVG = '') {
    document.getElementById('svg-not-f').innerHTML = createIsoCubeSVG(
     ['n', 'n', 'n', 'n', 'n', 'n', 'y', 'y', 'y'],
     ['r', 'r', 'r', 'r', 'r', 'r', 'r', 'r', 'r'],
-    ['b', 'n', 'n', 'b', 'n', 'n', 'b', 'n', 'n'],
+    ['g', 'n', 'n', 'g', 'n', 'n', 'g', 'n', 'n'],
     `<path d="M 74 78 Q 108 86 116 122" fill="none" stroke="#1d4ed8" stroke-width="3" marker-end="url(#arrowBlue)"/>
      <path d="M 110 138 Q 76 126 70 92" fill="none" stroke="#0f172a" stroke-width="2.5" stroke-dasharray="4,3" marker-end="url(#arrowDark)"/>
      <rect x="24" y="70" width="28" height="20" rx="5" fill="#0f172a"/>
@@ -139,7 +151,7 @@ function createIsoCubeSVG(U, F, R, overlaySVG = '') {
    document.getElementById('svg-not-b').innerHTML = createIsoCubeSVG(
     ['y', 'y', 'y', 'n', 'n', 'n', 'n', 'n', 'n'],
     ['n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n'],
-    ['n', 'n', 'b', 'n', 'n', 'b', 'n', 'n', 'b'],
+    ['n', 'n', 'g', 'n', 'n', 'g', 'n', 'n', 'g'],
     `<path d="M 186 58 Q 170 28 136 16" fill="none" stroke="#1d4ed8" stroke-width="3" marker-end="url(#arrowBlue)"/>
      <path d="M 142 6 Q 178 18 198 48" fill="none" stroke="#0f172a" stroke-width="2.5" stroke-dasharray="4,3" marker-end="url(#arrowDark)"/>
      <rect x="200" y="14" width="28" height="20" rx="5" fill="#0f172a"/>
@@ -151,7 +163,7 @@ function createIsoCubeSVG(U, F, R, overlaySVG = '') {
   document.getElementById('svg-sec2-comm').innerHTML = createIsoCubeSVG(
     ['y', 'y', 'y', 'y', 'y', 'y', 'y', 'y', 'r'],
     ['n', 'n', 'y', 'n', 'n', 'n', 'n', 'n', 'n'],
-    ['b', 'b', 'b', 'n', 'n', 'b', 'n', 'n', 'b'],
+    ['g', 'g', 'g', 'n', 'n', 'g', 'n', 'n', 'g'],
     `<path d="M 96 46 Q 130 26 164 46" fill="none" stroke="#1d4ed8" stroke-width="3" marker-end="url(#arrowBlue)"/>
      <path d="M 148 136 Q 152 92 182 82" fill="none" stroke="#0f172a" stroke-width="3" marker-end="url(#arrowDark)"/>
      <rect x="8" y="12" width="76" height="22" rx="6" fill="#0f172a"/>
@@ -159,8 +171,8 @@ function createIsoCubeSVG(U, F, R, overlaySVG = '') {
   );
    document.getElementById('svg-sec2-victim').innerHTML = createIsoCubeSVG(
     ['n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'y'],
-    ['n', 'n', 'r', 'n', 'n', 'n', 'r', 'r', 'n'],
-    ['b', 'n', 'n', 'n', 'n', 'n', 'n', 'b', 'b'],
+    ['n', 'n', 'g', 'n', 'n', 'n', 'r', 'r', 'n'],
+    ['r', 'n', 'n', 'n', 'n', 'n', 'n', 'g', 'g'],
     `<path d="M 130 78 Q 98 64 78 46" fill="none" stroke="#1d4ed8" stroke-width="3" stroke-dasharray="4,3" marker-end="url(#arrowBlue)"/>
      <path d="M 148 136 Q 152 92 182 82" fill="none" stroke="#0f172a" stroke-width="3" marker-end="url(#arrowDark)"/>
      <rect x="8" y="12" width="84" height="22" rx="6" fill="#0f172a"/>
@@ -172,10 +184,10 @@ function createIsoCubeSVG(U, F, R, overlaySVG = '') {
   const runMoves = (s, moves) => moves.reduce((acc, m) => stepMove(acc, m), s);
    // Section 3 Example 1: Sexy Move [R, U] = R U R' U' (exact states via stepMove)
   const ex1_0 = Array(54).fill('n');
-  ex1_0[4] = 'y'; ex1_0[22] = 'r'; ex1_0[13] = 'b';
-  ex1_0[24] = 'r'; ex1_0[25] = 'r'; ex1_0[16] = 'b'; ex1_0[17] = 'b';
-  ex1_0[8] = 'w'; ex1_0[20] = 'r'; ex1_0[9] = 'b'; // target corner at U-F-R
-  ex1_0[6] = 'g'; ex1_0[18] = 'o'; // reference corner on U-F-L to make U/U' visible
+  ex1_0[4] = 'y'; ex1_0[22] = 'r'; ex1_0[13] = 'g';
+  ex1_0[24] = 'r'; ex1_0[25] = 'r'; ex1_0[16] = 'g'; ex1_0[17] = 'g';
+  ex1_0[8] = 'w'; ex1_0[20] = 'g'; ex1_0[9] = 'r'; // target corner at U-F-R (valid W-R-G orientation)
+  ex1_0[6] = 'b'; ex1_0[18] = 'o'; // reference corner on U-F-L to make U/U' visible
   const ex1_1 = stepMove(ex1_0, 'R');
   const ex1_2 = stepMove(ex1_1, 'U');
   const ex1_3 = stepMove(ex1_2, "R'");
@@ -202,8 +214,8 @@ function createIsoCubeSVG(U, F, R, overlaySVG = '') {
   );
    // Section 3 Example 2: Victim Piece D -> R' -> D' (exact states via stepMove)
   const ex2_0 = Array(54).fill('n');
-  ex2_0[4] = 'y'; ex2_0[22] = 'r'; ex2_0[13] = 'b';
-  ex2_0[16] = 'b'; ex2_0[32] = 'w'; // solved white-blue at R-D
+  ex2_0[4] = 'y'; ex2_0[22] = 'r'; ex2_0[13] = 'g';
+  ex2_0[16] = 'g'; ex2_0[32] = 'w'; // solved white-blue at R-D
   ex2_0[23] = 'w'; ex2_0[12] = 'r'; // white-red waiting at F-R
   const ex2_1 = stepMove(ex2_0, 'D');
   const ex2_2 = stepMove(ex2_1, "R'");
@@ -230,7 +242,7 @@ function createIsoCubeSVG(U, F, R, overlaySVG = '') {
   for (let i = 36; i < 39; i++) ex3_0[i] = 'n';
   for (let i = 45; i < 48; i++) ex3_0[i] = 'n';
   ex3_0[23] = 'n'; ex3_0[12] = 'n';
-  ex3_0[7] = 'b'; ex3_0[19] = 'r';
+  ex3_0[7] = 'g'; ex3_0[19] = 'r';
   const ex3_1 = stepMove(ex3_0, 'U');
   const ex3_2 = runMoves(ex3_1, ['R', "U'", "R'"]);
    document.getElementById('svg-ex3-1').innerHTML = isoFromState(ex3_0,
@@ -254,45 +266,45 @@ function createIsoCubeSVG(U, F, R, overlaySVG = '') {
   document.getElementById('svg-step-1').innerHTML = createIsoCubeSVG(
     ['n', 'n', 'n', 'n', 'y', 'n', 'n', 'w', 'n'],
     ['n', 'r', 'n', 'n', 'r', 'n', 'n', 'r', 'n'],
-    ['n', 'n', 'n', 'n', 'b', 'n', 'n', 'n', 'n'],
+    ['n', 'n', 'n', 'n', 'g', 'n', 'n', 'n', 'n'],
     `<path d="M 96 68 Q 74 105 94 140" fill="none" stroke="#1d4ed8" stroke-width="3.5" marker-end="url(#arrowBlue)"/>
      <rect x="38" y="92" width="44" height="22" rx="6" fill="#0f172a"/>
      <text x="60" y="107" text-anchor="middle" font-size="11" font-weight="700" fill="#fef08a">F2</text>`
   );
-   // Step 2: First layer corner waiting above slot
+   // Step 2: First layer corner waiting above slot (White U -> F=g, R=r)
   document.getElementById('svg-step-2').innerHTML = createIsoCubeSVG(
     ['n', 'n', 'n', 'n', 'y', 'n', 'n', 'n', 'w'],
-    ['n', 'n', 'r', 'n', 'r', 'n', 'r', 'r', 'n'],
-    ['b', 'n', 'n', 'n', 'b', 'n', 'n', 'b', 'b'],
+    ['n', 'n', 'g', 'n', 'r', 'n', 'r', 'r', 'n'],
+    ['r', 'n', 'n', 'n', 'g', 'n', 'n', 'g', 'g'],
     `<path d="M 134 78 Q 160 112 135 142" fill="none" stroke="#1d4ed8" stroke-width="3.5" marker-end="url(#arrowBlue)"/>
      <rect x="164" y="96" width="84" height="24" rx="6" fill="#0f172a"/>
      <text x="206" y="112" text-anchor="middle" font-size="11" font-weight="700" fill="#fef08a">R U R' U'</text>`
   );
-   // Step 3 Right: Second layer edge aligned on F (red-blue) going to right slot
+   // Step 3 Right: Second layer edge aligned on F (red-green) going to right slot
   document.getElementById('svg-step-3-right').innerHTML = createIsoCubeSVG(
-    ['n', 'n', 'n', 'n', 'y', 'n', 'n', 'b', 'n'],
+    ['n', 'n', 'n', 'n', 'y', 'n', 'n', 'g', 'n'],
     ['n', 'r', 'n', 'n', 'r', 'n', 'r', 'r', 'r'],
-    ['n', 'n', 'n', 'n', 'b', 'b', 'b', 'b', 'b'],
+    ['n', 'n', 'n', 'n', 'g', 'g', 'g', 'g', 'g'],
     `<path d="M 110 66 Q 82 54 68 38" fill="none" stroke="#0f172a" stroke-width="3" stroke-dasharray="4,3" marker-end="url(#arrowDark)"/>
      <path d="M 122 86 Q 134 102 146 108" fill="none" stroke="#1d4ed8" stroke-width="3.5" marker-end="url(#arrowBlue)"/>
      <rect x="12" y="16" width="56" height="22" rx="6" fill="#0f172a"/>
      <text x="40" y="31" text-anchor="middle" font-size="10" font-weight="700" fill="#fef08a">Đẩy U</text>`
   );
-   // Step 3 Left: Second layer edge aligned on F (red-green) going to left slot
+   // Step 3 Left: Second layer edge aligned on F (red-blue) going to left slot
   document.getElementById('svg-step-3-left').innerHTML = createIsoCubeSVG(
-    ['n', 'n', 'n', 'n', 'y', 'n', 'n', 'g', 'n'],
+    ['n', 'n', 'n', 'n', 'y', 'n', 'n', 'b', 'n'],
     ['n', 'r', 'n', 'n', 'r', 'n', 'r', 'r', 'r'],
-    ['n', 'n', 'n', 'n', 'b', 'b', 'b', 'b', 'b'],
+    ['n', 'n', 'n', 'n', 'g', 'g', 'g', 'g', 'g'],
     `<path d="M 122 62 Q 152 50 172 36" fill="none" stroke="#0f172a" stroke-width="3" stroke-dasharray="4,3" marker-end="url(#arrowDark)"/>
      <path d="M 100 84 Q 82 96 68 106" fill="none" stroke="#1d4ed8" stroke-width="3.5" marker-end="url(#arrowBlue)"/>
      <rect x="176" y="16" width="60" height="22" rx="6" fill="#0f172a"/>
      <text x="206" y="31" text-anchor="middle" font-size="10" font-weight="700" fill="#fef08a">Đẩy U'</text>`
   );
-   // Step 4: Last layer yellow cross + corner twisting at top-front-right
+   // Step 4: Last layer yellow cross + valid twisted Y-R-G corner at UFR (U=g, F=y, R=r)
   document.getElementById('svg-step-4').innerHTML = createIsoCubeSVG(
-    ['n', 'y', 'n', 'y', 'y', 'y', 'n', 'y', 'r'],
+    ['n', 'y', 'n', 'y', 'y', 'y', 'n', 'y', 'g'],
     ['r', 'r', 'y', 'r', 'r', 'r', 'r', 'r', 'r'],
-    ['b', 'b', 'b', 'b', 'b', 'b', 'b', 'b', 'b'],
+    ['r', 'g', 'g', 'g', 'g', 'g', 'g', 'g', 'g'],
     `<path d="M 132 76 A 16 16 0 1 1 148 92" fill="none" stroke="#1d4ed8" stroke-width="3" marker-end="url(#arrowBlue)"/>
      <rect x="164" y="64" width="84" height="24" rx="6" fill="#0f172a"/>
      <text x="206" y="80" text-anchor="middle" font-size="11" font-weight="700" fill="#fef08a">R' D' R D</text>`
@@ -325,19 +337,19 @@ function renderCurriculumIsoSVGs() {
       <div class="diagram">${createIsoCubeSVG(
         ['n','n','n','n','y','n','n','n','n'],
         ['n','n','n','n','r','n','n','n','n'],
-        ['n','n','n','n','b','n','n','n','n'],
+        ['n','n','n','n','g','n','n','n','n'],
         '<rect x="6" y="4" width="76" height="22" rx="6" fill="#0f172a"/><text x="44" y="19" text-anchor="middle" font-size="10" font-weight="700" fill="#fef08a">Tâm (1 màu)</text>'
       )}<strong>Center · Cố định</strong><span class="small">Xác định màu từng mặt</span></div>
       <div class="diagram">${createIsoCubeSVG(
         ['n','n','n','n','y','n','n','y','n'],
         ['n','r','n','n','r','n','n','n','n'],
-        ['n','n','n','n','b','n','n','n','n'],
+        ['n','n','n','n','g','n','n','n','n'],
         '<rect x="6" y="4" width="76" height="22" rx="6" fill="#0f172a"/><text x="44" y="19" text-anchor="middle" font-size="10" font-weight="700" fill="#fef08a">Cạnh (2 màu)</text>'
       )}<strong>Edge · 2 màu</strong><span class="small">Nằm giữa 2 tâm</span></div>
       <div class="diagram">${createIsoCubeSVG(
         ['n','n','n','n','y','n','n','n','y'],
         ['n','n','r','n','r','n','n','n','n'],
-        ['b','n','n','n','b','n','n','n','n'],
+        ['g','n','n','n','g','n','n','n','n'],
         '<rect x="6" y="4" width="76" height="22" rx="6" fill="#0f172a"/><text x="44" y="19" text-anchor="middle" font-size="10" font-weight="700" fill="#fef08a">Góc (3 màu)</text>'
       )}<strong>Corner · 3 màu</strong><span class="small">Giao điểm 3 mặt</span></div>
     </div>`);
@@ -348,19 +360,19 @@ function renderCurriculumIsoSVGs() {
       <div class="diagram">${createIsoCubeSVG(
         ['y','y','r','y','y','r','y','y','r'],
         ['r','r','w','r','r','w','r','r','w'],
-        ['b','b','b','b','b','b','b','b','b'],
+        ['g','g','g','g','g','g','g','g','g'],
         '<path d="M 150 112 Q 166 86 152 62" fill="none" stroke="#1d4ed8" stroke-width="3.5" marker-end="url(#arrowBlue)"/><rect x="174" y="68" width="54" height="24" rx="6" fill="#0f172a"/><text x="201" y="84" text-anchor="middle" font-size="11" font-weight="700" fill="#fef08a">R (90°)</text>'
       )}<strong>R · Thuận chiều</strong><span class="small">Đẩy cột phải F lên U</span></div>
       <div class="diagram">${createIsoCubeSVG(
         ['y','y','o','y','y','o','y','y','o'],
         ['r','r','y','r','r','y','r','r','y'],
-        ['b','b','b','b','b','b','b','b','b'],
+        ['g','g','g','g','g','g','g','g','g'],
         '<path d="M 152 62 Q 166 86 150 112" fill="none" stroke="#1d4ed8" stroke-width="3.5" marker-end="url(#arrowBlue)"/><rect x="174" y="68" width="54" height="24" rx="6" fill="#0f172a"/><text x="201" y="84" text-anchor="middle" font-size="11" font-weight="700" fill="#fef08a">R&#39; (-90°)</text>'
       )}<strong>R' · Ngược chiều</strong><span class="small">Kéo cột phải U xuống F</span></div>
       <div class="diagram">${createIsoCubeSVG(
         ['y','y','w','y','y','w','y','y','w'],
         ['r','r','o','r','r','o','r','r','o'],
-        ['b','b','b','b','b','b','b','b','b'],
+        ['g','g','g','g','g','g','g','g','g'],
         '<path d="M 150 114 Q 170 86 150 58" fill="none" stroke="#1d4ed8" stroke-width="3.5" marker-end="url(#arrowBlue)"/><rect x="174" y="68" width="58" height="24" rx="6" fill="#0f172a"/><text x="203" y="84" text-anchor="middle" font-size="11" font-weight="700" fill="#fef08a">R2 (180°)</text>'
       )}<strong>R2 · Xoay nửa vòng</strong><span class="small">Đảo cột phải U ↔ D</span></div>
     </div>`);
@@ -371,37 +383,37 @@ function renderCurriculumIsoSVGs() {
       <div class="diagram">${createIsoCubeSVG(
         ['n','n','n','n','y','n','n','n','n'],
         ['n','n','n','n','r','n','n','r','n'],
-        ['n','n','n','n','b','n','n','b','n'],
+        ['n','n','n','n','g','n','n','g','n'],
         '<rect x="6" y="4" width="102" height="22" rx="6" fill="#15803d"/><text x="57" y="19" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">✓ Khớp 4 tâm bên</text>'
       )}<strong>White Cross ĐÚNG</strong><span class="small">Cạnh Đỏ khớp tâm Đỏ, Xanh khớp Xanh</span><button type="button" class="demo-btn" data-preset="curr-cross" data-moves="" data-highlight="4,13,22,31,40,49,28,25,32,16,34,52,30,43" data-method="lbl" data-title="Bước 1 · Dấu cộng trắng đúng">Demo</button></div>
       <div class="diagram">${createIsoCubeSVG(
         ['n','n','n','n','y','n','n','n','n'],
-        ['n','n','n','n','r','n','n','g','n'],
-        ['n','n','n','n','b','n','n','r','n'],
+        ['n','n','n','n','r','n','n','b','n'],
+        ['n','n','n','n','g','n','n','r','n'],
         '<rect x="6" y="4" width="102" height="22" rx="6" fill="#b91c1c"/><text x="57" y="19" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">✗ Lệch tâm bên</text>'
       )}<strong>White Cross SAI</strong><span class="small">Đáy đã có chữ thập Trắng nhưng cạnh bên lệch</span><button type="button" class="demo-btn" data-preset="curr-cross-misaligned" data-moves="D'" data-highlight="4,13,22,31,40,49,28,25,32,16,34,52,30,43" data-method="lbl" data-title="Bước 1 · Căn cạnh trắng theo tâm">Demo</button></div>
     </div>`);
 
-  // 4. 3 hướng sticker trắng góc UFR + chèn xuống DFR
+  // 4. 3 hướng sticker trắng góc UFR + chèn xuống DFR (đúng hướng tuần hoàn W-R-G)
   setHtml('curr-svg-corners', `
     <div class="svg-pair" style="grid-template-columns:repeat(auto-fit,minmax(190px,1fr));">
       <div class="diagram">${createIsoCubeSVG(
-        ['n','n','n','n','y','n','n','n','r'],
-        ['n','n','b','n','r','n','r','r','n'],
-        ['w','n','n','n','b','n','n','b','b'],
-        '<rect x="150" y="10" width="84" height="22" rx="6" fill="#0f172a"/><text x="192" y="25" text-anchor="middle" font-size="10" font-weight="700" fill="#fef08a">1× R U R&#39; U&#39;</text>'
+        ['n','n','n','n','y','n','n','n','g'],
+        ['n','n','r','n','r','n','r','r','n'],
+        ['w','n','n','n','g','n','n','g','g'],
+        '<path d="M 146 134 Q 146 86 184 74" fill="none" stroke="#1d4ed8" stroke-width="3.5" marker-end="url(#arrowBlue)"/><rect x="150" y="10" width="84" height="22" rx="6" fill="#0f172a"/><text x="192" y="25" text-anchor="middle" font-size="10" font-weight="700" fill="#fef08a">1× R U R&#39; U&#39;</text>'
       )}<strong>Trắng hướng Phải (R)</strong><span class="small">Tối ưu: R U R'</span><button type="button" class="demo-btn" data-preset="curr-corner-right" data-moves="R,U,R',U'" data-method="lbl" data-title="Bước 2 · Góc Trắng hướng Phải">Demo</button></div>
       <div class="diagram">${createIsoCubeSVG(
         ['n','n','n','n','y','n','n','n','w'],
-        ['n','n','r','n','r','n','r','r','n'],
-        ['b','n','n','n','b','n','n','b','b'],
-        '<rect x="150" y="10" width="84" height="22" rx="6" fill="#0f172a"/><text x="192" y="25" text-anchor="middle" font-size="10" font-weight="700" fill="#fef08a">3× R U R&#39; U&#39;</text>'
+        ['n','n','g','n','r','n','r','r','n'],
+        ['r','n','n','n','g','n','n','g','g'],
+        '<path d="M 146 134 Q 146 86 184 74" fill="none" stroke="#1d4ed8" stroke-width="3.5" marker-end="url(#arrowBlue)"/><rect x="150" y="10" width="84" height="22" rx="6" fill="#0f172a"/><text x="192" y="25" text-anchor="middle" font-size="10" font-weight="700" fill="#fef08a">3× R U R&#39; U&#39;</text>'
       )}<strong>Trắng hướng Lên (U)</strong><span class="small">Tối ưu: R U2 R' U' R U R'</span><button type="button" class="demo-btn" data-preset="curr-corner-up" data-moves="R,U,R',U',R,U,R',U',R,U,R',U'" data-method="lbl" data-title="Bước 2 · Góc Trắng hướng Lên">Demo</button></div>
       <div class="diagram">${createIsoCubeSVG(
-        ['n','n','n','n','y','n','n','n','b'],
+        ['n','n','n','n','y','n','n','n','r'],
         ['n','n','w','n','r','n','r','r','n'],
-        ['r','n','n','n','b','n','n','b','b'],
-        '<rect x="150" y="10" width="84" height="22" rx="6" fill="#0f172a"/><text x="192" y="25" text-anchor="middle" font-size="10" font-weight="700" fill="#fef08a">5× R U R&#39; U&#39;</text>'
+        ['g','n','n','n','g','n','n','g','g'],
+        '<path d="M 96 46 Q 130 24 164 46" fill="none" stroke="#1d4ed8" stroke-width="3.5" marker-end="url(#arrowBlue)"/><rect x="150" y="10" width="84" height="22" rx="6" fill="#0f172a"/><text x="192" y="25" text-anchor="middle" font-size="10" font-weight="700" fill="#fef08a">5× R U R&#39; U&#39;</text>'
       )}<strong>Trắng hướng Trước (F)</strong><span class="small">Tối ưu: U R U' R'</span><button type="button" class="demo-btn" data-preset="curr-corner-front" data-moves="R,U,R',U',R,U,R',U',R,U,R',U',R,U,R',U',R,U,R',U'" data-method="lbl" data-title="Bước 2 · Góc Trắng hướng Trước">Demo</button></div>
     </div>`);
 
@@ -409,16 +421,16 @@ function renderCurriculumIsoSVGs() {
   setHtml('curr-svg-middle', `
     <div class="svg-pair">
       <div class="diagram">${createIsoCubeSVG(
-        ['n','n','n','n','y','n','n','b','n'],
+        ['n','n','n','n','y','n','n','g','n'],
         ['n','r','n','n','r','n','r','r','r'],
-        ['n','n','n','n','b','n','b','b','b'],
+        ['n','n','n','n','g','n','g','g','g'],
         '<path d="M 102 68 Q 140 78 138 112" fill="none" stroke="#1d4ed8" stroke-width="3.5" marker-end="url(#arrowBlue)"/><rect x="148" y="42" width="86" height="22" rx="6" fill="#0f172a"/><text x="191" y="57" text-anchor="middle" font-size="9.5" font-weight="700" fill="#fef08a">Đẩy U → chèn Phải</text>'
       )}<strong>Đi sang PHẢI (FR)</strong><span class="small">U R U' R' U' F' U F</span><button type="button" class="demo-btn" data-preset="curr-middle-right" data-moves="U,R,U',R',U',F',U,F" data-method="lbl" data-title="Bước 3 · Chèn cạnh sang Phải">Demo</button></div>
       <div class="diagram">${createIsoCubeSVG(
-        ['n','n','n','n','y','n','n','g','n'],
-        ['n','g','n','n','g','n','g','g','g'],
+        ['n','n','n','n','y','n','n','b','n'],
         ['n','r','n','n','r','n','r','r','r'],
-        '<path d="M 102 68 Q 68 78 68 112" fill="none" stroke="#1d4ed8" stroke-width="3.5" marker-end="url(#arrowBlue)"/><rect x="10" y="42" width="86" height="22" rx="6" fill="#0f172a"/><text x="53" y="57" text-anchor="middle" font-size="9.5" font-weight="700" fill="#fef08a">Đẩy U&#39; → chèn Trái</text>'
+        ['n','n','n','n','g','g','g','g','g'],
+        '<path d="M 102 74 Q 72 88 68 118" fill="none" stroke="#1d4ed8" stroke-width="3.5" marker-end="url(#arrowBlue)"/><rect x="10" y="42" width="86" height="22" rx="6" fill="#0f172a"/><text x="53" y="57" text-anchor="middle" font-size="9.5" font-weight="700" fill="#fef08a">Đẩy U&#39; → chèn Trái</text>'
       )}<strong>Đi sang TRÁI (FL)</strong><span class="small">U' L' U L U F U' F'</span><button type="button" class="demo-btn" data-preset="curr-middle-left" data-moves="U',L',U,L,U,F,U',F'" data-method="lbl" data-title="Bước 3 · Chèn cạnh sang Trái">Demo</button></div>
     </div>`);
 
@@ -437,32 +449,32 @@ function renderCurriculumIsoSVGs() {
       <div class="diagram">${createIsoCubeSVG(
         ['n','n','n','n','y','n','n','n','n'],
         ['n','y','n','n','r','n','n','n','n'],
-        ['n','y','n','n','b','n','n','n','n']
+        ['n','y','n','n','g','n','n','n','n']
       )}<strong>1. Dot (Chấm)</strong><span class="small">Chạy F R U R' U' F'</span><button type="button" class="demo-btn" data-preset="curr-oll-dot" data-moves="F,R,U,R',U',F'" data-highlight="4,13,22,31,40,49,1,3,5,7,10,19,37,46" data-method="cfop" data-title="Bước 4 · Yellow Cross — Dot">Demo</button></div>
       <div class="diagram">${createIsoCubeSVG(
         ['n','y','n','y','y','n','n','n','n'],
         ['n','y','n','n','r','n','n','n','n'],
-        ['n','y','n','n','b','n','n','n','n']
+        ['n','y','n','n','g','n','n','n','n']
       )}<strong>2. Chữ L (9h–12h)</strong><span class="small">Đặt ở sau-trái</span><button type="button" class="demo-btn" data-preset="curr-oll-l" data-moves="F,R,U,R',U',F'" data-highlight="4,13,22,31,40,49,1,3,5,7,10,19,37,46" data-method="cfop" data-title="Bước 4 · Yellow Cross — chữ L">Demo</button></div>
       <div class="diagram">${createIsoCubeSVG(
         ['n','n','n','y','y','y','n','n','n'],
         ['n','y','n','n','r','n','n','n','n'],
-        ['n','b','n','n','b','n','n','n','n']
+        ['n','g','n','n','g','n','n','n','n']
       )}<strong>3. Đường thẳng</strong><span class="small">Đặt nằm ngang 9h–3h</span><button type="button" class="demo-btn" data-preset="curr-oll-line" data-moves="F,R,U,R',U',F'" data-highlight="4,13,22,31,40,49,1,3,5,7,10,19,37,46" data-method="cfop" data-title="Bước 4 · Yellow Cross — đường thẳng">Demo</button></div>
       <div class="diagram">${createIsoCubeSVG(
         ['n','y','n','y','y','y','n','y','n'],
         ['n','r','n','n','r','n','n','n','n'],
-        ['n','b','n','n','b','n','n','n','n']
+        ['n','g','n','n','g','n','n','n','n']
       )}<strong>4. Hoàn thành dấu thập</strong><span class="small">Dừng khi bốn cạnh vàng hướng lên U</span><button type="button" class="demo-btn" data-preset="curr-oll-cross" data-moves="" data-highlight="4,13,22,31,40,49,1,3,5,7,10,19,37,46" data-method="cfop" data-title="Bước 4 · Yellow Cross — hoàn thành">Demo</button></div>
     </div>`);
 
   setHtml('curr-svg-oll-twist', `
     <div class="svg-pair" style="grid-template-columns:repeat(auto-fit,minmax(190px,1fr));">
       <div class="diagram">${createIsoCubeSVG(
-        ['n','n','n','n','y','n','n','n','o'],
+        ['n','n','n','n','y','n','n','n','g'],
         ['n','n','y','n','r','n','n','n','n'],
-        ['b','n','n','n','b','n','n','n','n'],
-        '<rect x="150" y="10" width="84" height="22" rx="6" fill="#0f172a"/><text x="192" y="25" text-anchor="middle" font-size="10" font-weight="700" fill="#fef08a">R&#39; D&#39; R D</text>'
+        ['r','n','n','n','g','n','n','n','n'],
+        '<path d="M 146 134 Q 146 86 184 74" fill="none" stroke="#1d4ed8" stroke-width="3.5" marker-end="url(#arrowBlue)"/><rect x="150" y="10" width="84" height="22" rx="6" fill="#0f172a"/><text x="192" y="25" text-anchor="middle" font-size="10" font-weight="700" fill="#fef08a">R&#39; D&#39; R D</text>'
       )}<strong>4a. Lật góc vàng tại UFR</strong><span class="small">Lặp R' D' R D đến khi sticker vàng hướng lên U</span><button type="button" class="demo-btn" data-preset="curr-oll-corner-twist" data-moves="R',D',R,D,R',D',R,D,R',D',R,D,R',D',R,D" data-highlight="4,13,22,8,9,20" data-method="lbl" data-title="Bước 4a · Định hướng góc vàng tại UFR">Demo</button></div>
     </div>`);
 
@@ -531,7 +543,7 @@ function renderCurriculumIsoSVGs() {
   const example1Moves = ['R', 'U2', "R'", "U'", 'R', 'U', "R'"];
   const example1Before = runMoves([...SOLVED], invertMoveList(example1Moves));
   renderExampleStates('curr-example-1', [
-    { state: example1Before, title: 'Trước · Góc trắng ở UFR', note: 'Góc Trắng–Đỏ–Xanh dương; sticker trắng hướng lên.' },
+    { state: example1Before, title: 'Trước · Góc trắng ở UFR', note: 'Góc Trắng–Đỏ–Xanh lá; sticker trắng hướng lên.' },
     { state: runMoves(example1Before, example1Moves), title: 'Sau · Góc vào DFR', note: 'Chuỗi 7 nước đúng với scramble mẫu.' }
   ]);
 
@@ -623,21 +635,25 @@ function renderCurriculumIsoSVGs() {
     note: 'Trạng thái minh họa cạnh bị đưa vào nhầm vị trí.'
   }]);
 
-  // 8. CFOP F2L cặp góc-cạnh
+  // 8. CFOP F2L cặp góc-cạnh (tính chính xác từ trạng thái solved bằng nghịch đảo công thức)
+  const f2lPairMoves = ['U', 'R', "U'", "R'"];
+  const f2lPairBefore = runMoves([...SOLVED], invertMoveList(f2lPairMoves));
+  const f2lFrontMoves = ["U'", "F'", 'U', 'F'];
+  const f2lFrontBefore = runMoves([...SOLVED], invertMoveList(f2lFrontMoves));
   setHtml('curr-svg-f2l', `
     <div class="svg-pair">
       <div class="diagram">${createIsoCubeSVG(
-        ['n','n','n','n','y','n','n','r','b'],
-        ['n','b','r','r','r','n','r','r','n'],
-        ['w','n','n','n','b','b','n','b','b'],
-        '<path d="M 105 70 Q 125 60 135 72" fill="none" stroke="#1d4ed8" stroke-width="3" marker-end="url(#arrowBlue)"/><rect x="6" y="6" width="106" height="22" rx="6" fill="#0f172a"/><text x="59" y="21" text-anchor="middle" font-size="9.5" font-weight="700" fill="#fef08a">Cặp đã ghép ở U</text>'
-      )}<strong>Cặp F2L ghép sẵn</strong><span class="small">Góc Trắng-Đỏ-Xanh + Cạnh Đỏ-Xanh</span><button type="button" class="demo-btn" data-preset="curr-f2l-pair" data-moves="U,R,U',R'" data-method="cfop" data-title="CFOP · Cặp F2L ghép sẵn">Demo</button></div>
+        f2lPairBefore.slice(0, 9),
+        f2lPairBefore.slice(18, 27),
+        f2lPairBefore.slice(9, 18),
+        '<path d="M 162 72 Q 154 96 144 122" fill="none" stroke="#1d4ed8" stroke-width="3.5" marker-end="url(#arrowBlue)"/><rect x="6" y="6" width="118" height="22" rx="6" fill="#0f172a"/><text x="65" y="21" text-anchor="middle" font-size="9.5" font-weight="700" fill="#fef08a">Ghép sẵn cạnh R</text>'
+      )}<strong>Chèn cặp F2L bên phải (FR)</strong><span class="small">U R U' R' · Góc UFR + cạnh UR</span><button type="button" class="demo-btn" data-preset="curr-f2l-pair" data-moves="U,R,U',R'" data-method="cfop" data-title="CFOP · Chèn cặp F2L bên phải (U R U' R')">Demo</button></div>
       <div class="diagram">${createIsoCubeSVG(
-        ['n','n','n','n','y','n','n','n','n'],
-        ['n','n','n','r','r','r','r','r','r'],
-        ['n','n','n','b','b','b','b','b','b'],
-        '<rect x="6" y="6" width="106" height="22" rx="6" fill="#15803d"/><text x="59" y="21" text-anchor="middle" font-size="9.5" font-weight="700" fill="#fff">✓ Đưa vào khe FR</text>'
-      )}<strong>Chèn đồng thời 2 tầng</strong><span class="small">Xong góc tầng 1 + cạnh tầng 2 cùng lúc</span><button type="button" class="demo-btn" data-preset="curr-f2l-slot" data-moves="U,R,U',R',U',F',U,F" data-method="cfop" data-title="CFOP · Chèn cặp vào khe FR">Demo</button></div>
+        f2lFrontBefore.slice(0, 9),
+        f2lFrontBefore.slice(18, 27),
+        f2lFrontBefore.slice(9, 18),
+        '<path d="M 98 72 Q 112 96 122 122" fill="none" stroke="#1d4ed8" stroke-width="3.5" marker-end="url(#arrowBlue)"/><rect x="6" y="6" width="118" height="22" rx="6" fill="#0f172a"/><text x="65" y="21" text-anchor="middle" font-size="9.5" font-weight="700" fill="#fef08a">Ghép sẵn cạnh F</text>'
+      )}<strong>Chèn cặp F2L mặt trước (FR)</strong><span class="small">U' F' U F · Góc UFR + cạnh UF</span><button type="button" class="demo-btn" data-preset="curr-f2l-slot" data-moves="U',F',U,F" data-method="cfop" data-title="CFOP · Chèn cặp F2L mặt trước (U' F' U F)">Demo</button></div>
     </div>`);
 
   // 9. Lỗi C (Section 15): Cross đúng mặt trắng nhưng lệch tâm bên
@@ -645,14 +661,14 @@ function renderCurriculumIsoSVGs() {
     <div class="svg-pair">
       <div class="diagram">${createIsoCubeSVG(
         ['n','n','n','n','y','n','n','n','n'],
-        ['n','n','n','n','r','n','n','g','n'],
-        ['n','n','n','n','b','n','n','r','n'],
-        '<path d="M 105 130 Q 82 98 105 64" fill="none" stroke="#b91c1c" stroke-width="3.5" marker-end="url(#arrowDark)"/><rect x="6" y="6" width="108" height="22" rx="6" fill="#b91c1c"/><text x="60" y="21" text-anchor="middle" font-size="9.5" font-weight="700" fill="#fff">✗ Lệch → D&#39;</text>'
+        ['n','n','n','n','r','n','n','b','n'],
+        ['n','n','n','n','g','n','n','r','n'],
+        '<path d="M 176 136 Q 130 162 84 136" fill="none" stroke="#b91c1c" stroke-width="3.5" marker-end="url(#arrowDark)"/><rect x="6" y="6" width="108" height="22" rx="6" fill="#b91c1c"/><text x="60" y="21" text-anchor="middle" font-size="9.5" font-weight="700" fill="#fff">✗ Lệch → D&#39;</text>'
       )}<strong>Trước khi căn</strong><span class="small">Dấu cộng trắng còn lệch tâm bên</span><button type="button" class="demo-btn" data-preset="curr-cross-misaligned" data-moves="D'" data-highlight="4,13,22,31,40,49,28,25,32,16,34,52,30,43" data-method="lbl" data-title="Lỗi Cross · Trước khi căn tâm">Demo</button></div>
       <div class="diagram">${createIsoCubeSVG(
         ['n','n','n','n','y','n','n','n','n'],
         ['n','n','n','n','r','n','n','r','n'],
-        ['n','n','n','n','b','n','n','b','n'],
+        ['n','n','n','n','g','n','n','g','n'],
         '<rect x="6" y="6" width="108" height="22" rx="6" fill="#15803d"/><text x="60" y="21" text-anchor="middle" font-size="9.5" font-weight="700" fill="#fff">✓ Cạnh khớp tâm</text>'
       )}<strong>Sau khi căn</strong><span class="small">Cạnh trắng trùng màu tâm ở các mặt bên</span><button type="button" class="demo-btn" data-preset="curr-cross" data-moves="" data-highlight="4,13,22,31,40,49,28,25,32,16,34,52,30,43" data-method="lbl" data-title="Lỗi Cross · Sau khi căn tâm">Demo</button></div>
     </div>`);
@@ -661,28 +677,28 @@ function renderCurriculumIsoSVGs() {
     {
       U: faceWith('y', [6, 7]),
       F: faceWith('r', [0, 1, 3, 6, 7]),
-      R: faceWith('b'),
+      R: faceWith('g'),
       title: 'First Block · 1×2×3',
       note: 'Khối trái: hai cột mặt trước.'
     },
     {
       U: faceWith('y', [6, 7, 8]),
       F: faceWith('r', [0, 1, 2, 3, 5, 6, 7, 8]),
-      R: faceWith('b', [0, 3, 6]),
+      R: faceWith('g', [0, 3, 6]),
       title: 'Second Block · 1×2×3',
       note: 'Mở rộng đối diện, giữ block đầu.'
     },
     {
       U: faceWith('y', [0, 1, 2, 3, 5, 6, 7, 8]),
       F: faceWith('r', [0, 2]),
-      R: faceWith('b', [0, 2]),
+      R: faceWith('g', [0, 2]),
       title: 'CMLL',
       note: 'Bốn góc tầng cuối đúng hướng/vị trí.'
     },
     {
       U: faceWith('y', [0, 1, 2, 3, 5, 6, 7, 8]),
       F: faceWith('r', [0, 1, 2, 3, 5, 6, 7, 8]),
-      R: faceWith('b', [0, 1, 2, 3, 5, 6, 7, 8]),
+      R: faceWith('g', [0, 1, 2, 3, 5, 6, 7, 8]),
       title: 'LSE · 6 cạnh cuối',
       note: 'Dùng M/M′ và U để hoàn tất.'
     }
@@ -692,14 +708,14 @@ function renderCurriculumIsoSVGs() {
     {
       U: faceWith('y', [1, 7]),
       F: faceWith('r', [1]),
-      R: faceWith('b'),
+      R: faceWith('g'),
       title: 'EOLine',
       note: 'Định hướng cạnh; đặt hai cạnh line đối diện.'
     },
     {
       U: faceWith('y'),
       F: faceWith('r', [3, 5, 6, 7, 8]),
-      R: faceWith('b', [3, 5, 6, 7, 8]),
+      R: faceWith('g', [3, 5, 6, 7, 8]),
       title: 'F2L',
       note: 'Ghép hai tầng dưới sau khi EO hoàn tất.'
     }
@@ -709,30 +725,77 @@ function renderCurriculumIsoSVGs() {
     {
       U: faceWith('y', [1, 2, 5]),
       F: faceWith('r', [1, 2, 5]),
-      R: faceWith('b', [0, 1, 3]),
+      R: faceWith('g', [0, 1, 3]),
       title: 'Build · 2×2×2',
       note: 'Tạo block ở góc trên-trước-phải.'
     },
     {
       U: faceWith('y', [2, 5, 8]),
       F: faceWith('r', [1, 2, 3, 5, 7, 8]),
-      R: faceWith('b', [0, 1, 3, 4, 6, 7]),
+      R: faceWith('g', [0, 1, 3, 4, 6, 7]),
       title: 'Expand · 2×2×3',
       note: 'Mở rộng block thêm một lớp.'
     },
     {
       U: faceWith('y', [1, 3, 5, 7]),
       F: faceWith('r', [1]),
-      R: faceWith('b', [1]),
+      R: faceWith('g', [1]),
       title: 'EO · Định hướng cạnh',
       note: 'Cạnh cùng hướng theo quy ước đã chọn.'
     },
     {
       U: faceWith('y', [0, 1, 2, 3, 5, 6, 7, 8]),
       F: faceWith('r', [0, 1, 2, 3, 5, 6, 7, 8]),
-      R: faceWith('b', [0, 1, 2, 3, 5, 6, 7, 8]),
+      R: faceWith('g', [0, 1, 2, 3, 5, 6, 7, 8]),
       title: 'Finish F2L + LL',
       note: 'Hoàn tất hai tầng đầu và tầng cuối.'
     }
   ]));
+
+  renderAlgTableThumbs();
+}
+
+function renderAlgTableThumbs() {
+  if (typeof document === 'undefined' || typeof document.querySelectorAll !== 'function') return;
+  const PRESET_STATES = {
+    'guide-step-1': {
+      U: ['n','n','n','n','y','n','n','w','n'],
+      F: ['n','r','n','n','r','n','n','r','n'],
+      R: ['n','n','n','n','g','n','n','n','n']
+    },
+    'guide-step-3-right': {
+      U: ['n','n','n','n','y','n','n','g','n'],
+      F: ['n','r','n','n','r','n','r','r','r'],
+      R: ['n','n','n','n','g','g','g','g','g']
+    }
+  };
+  const cells = document.querySelectorAll('td.alg-thumb[data-alg-moves]');
+  cells.forEach(cell => {
+    const preset = cell.getAttribute('data-alg-preset') || '';
+    if (preset && PRESET_STATES[preset]) {
+      const p = PRESET_STATES[preset];
+      cell.innerHTML = createIsoCubeSVG(p.U, p.F, p.R);
+      return;
+    }
+    const rawMoves = cell.getAttribute('data-alg-moves') || '';
+    const mode = cell.getAttribute('data-alg-mode') || 'full';
+    const moves = rawMoves.trim().split(/\s+/).filter(Boolean);
+    if (!moves.length) return;
+    const before = runMoveList([...SOLVED], invertMoveList(moves));
+    let U = before.slice(0, 9);
+    let F = before.slice(18, 27);
+    let R = before.slice(9, 18);
+    if (mode === 'eoll') {
+      // Mask corners on U and side top-layer corners so Dot/L/Line edges stand out cleanly
+      U = U.map((c, i) => ([0, 2, 6, 8].includes(i) ? 'n' : (c === 'y' ? 'y' : 'n')));
+      F = F.map((c, i) => (i <= 2 ? (i === 1 && c === 'y' ? 'y' : 'n') : c));
+      R = R.map((c, i) => (i <= 2 ? (i === 1 && c === 'y' ? 'y' : 'n') : c));
+    } else if (mode === 'oll') {
+      // Classic OLL top-and-ring highlight: yellow stays yellow, non-yellow top-layer stickers are gray
+      U = U.map(c => (c === 'y' ? 'y' : 'n'));
+      F = F.map((c, i) => (i <= 2 ? (c === 'y' ? 'y' : 'n') : c));
+      R = R.map((c, i) => (i <= 2 ? (c === 'y' ? 'y' : 'n') : c));
+    }
+    cell.innerHTML = createIsoCubeSVG(U, F, R);
+  });
 }

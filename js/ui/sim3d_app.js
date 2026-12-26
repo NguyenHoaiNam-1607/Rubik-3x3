@@ -68,7 +68,13 @@ const FACE_TRANSFORMS = {
 let moveQueue = [];
 let isAnimating = false;
 let animFrameId = null;
-let moveDurationMs = 900;
+const SPEED_LEVEL_MS = [1200, 1020, 880, 750, 620, 500, 390, 300, 220, 150];
+const DEFAULT_SPEED_LEVEL = 3;
+function speedMsFromLevel(level) {
+  const clamped = Math.max(1, Math.min(SPEED_LEVEL_MS.length, Math.round(Number(level) || DEFAULT_SPEED_LEVEL)));
+  return SPEED_LEVEL_MS[clamped - 1];
+}
+let moveDurationMs = speedMsFromLevel(DEFAULT_SPEED_LEVEL);
 let viewRotX = -26;
 let viewRotY = -36;
  const pivotEl = document.getElementById('cube3d-pivot');
@@ -96,8 +102,8 @@ const sceneEl = document.getElementById('cube3d-scene');
           { key: 'd', show: y === 1, col: 'w', label: x === 0 && z === 0 ? 'D' : '' },
           { key: 'f', show: z === 1, col: 'r', label: x === 0 && y === 0 ? 'F' : '' },
           { key: 'b', show: z === -1, col: 'o', label: x === 0 && y === 0 ? 'B' : '' },
-          { key: 'r', show: x === 1, col: 'b', label: y === 0 && z === 0 ? 'R' : '' },
-          { key: 'l', show: x === -1, col: 'g', label: y === 0 && z === 0 ? 'L' : '' }
+          { key: 'r', show: x === 1, col: 'g', label: y === 0 && z === 0 ? 'R' : '' },
+          { key: 'l', show: x === -1, col: 'b', label: y === 0 && z === 0 ? 'L' : '' }
         ];
         faces.forEach(f => {
           const faceEl = document.createElement('div');
@@ -270,13 +276,18 @@ sceneEl.addEventListener('pointermove', e => {
 });
 sceneEl.addEventListener('pointerup', () => { isDragging = false; });
 sceneEl.addEventListener('pointercancel', () => { isDragging = false; });
- document.querySelectorAll('.speed-btn[data-speed]').forEach(btn => {
-  btn.addEventListener('click', () => {
-    moveDurationMs = Number(btn.dataset.speed);
-    document.querySelectorAll('.speed-btn[data-speed]').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-  });
-});
+const simSpeedSlider = document.getElementById('sim-speed-slider');
+const simSpeedValueEl = document.getElementById('sim-speed-value');
+function updateSimSpeedFromSlider() {
+  if (!simSpeedSlider) return;
+  const level = Math.max(1, Math.min(10, Number(simSpeedSlider.value) || DEFAULT_SPEED_LEVEL));
+  simSpeedSlider.value = String(level);
+  moveDurationMs = speedMsFromLevel(level);
+  if (simSpeedValueEl) simSpeedValueEl.textContent = `${level}/10`;
+}
+simSpeedSlider?.addEventListener('input', updateSimSpeedFromSlider);
+simSpeedSlider?.addEventListener('change', updateSimSpeedFromSlider);
+updateSimSpeedFromSlider();
 document.getElementById('reset-view-btn')?.addEventListener('click', () => {
   viewRotX = -26;
   viewRotY = -36;
@@ -322,14 +333,28 @@ document.getElementById('reset-view-btn')?.addEventListener('click', () => {
        title: 'Công thức cơ bản & tầng giữa',
        algorithms: [
          { name: 'Sexy Move', moves: ['R', 'U', "R'", "U'"] },
-         { name: "Lật góc LBL · R' D' R D", moves: ["R'", "D'", 'R', 'D'] },
+         { name: "Lật góc LBL · CW (R' D' R D)", moves: ["R'", "D'", 'R', 'D'] },
+         { name: "Lật góc LBL · CCW (D' R' D R)", moves: ["D'", "R'", 'D', 'R'] },
          { name: 'Chèn cạnh tầng giữa sang phải', moves: ['U', 'R', "U'", "R'", "U'", "F'", 'U', 'F'] },
-         { name: 'Chèn cạnh tầng giữa sang trái', moves: ["U'", "L'", 'U', 'L', 'U', 'F', "U'", "F'"] }
+         { name: 'Chèn cạnh tầng giữa sang trái', moves: ["U'", "L'", 'U', 'L', 'U', 'F', "U'", "F'"] },
+         { name: 'Đảo chiều cạnh kẹt FR (Middle Flipped)', moves: ['R', 'U2', "R'", 'U', 'R', 'U2', "R'", 'U', "F'", "U'", 'F'] },
+         { name: 'LBL · Sune chỉnh tâm 4 cạnh', moves: ['R', 'U', "R'", 'U', 'R', 'U2', "R'", 'U'] },
+         { name: 'LBL · Niklas đổi chỗ 3 góc', moves: ['U', 'R', "U'", "L'", 'U', "R'", "U'", 'L'] }
        ]
      },
      {
        title: 'LBL · Chèn góc tầng 1',
        algorithms: cornerInserts
+     },
+     {
+       title: 'F2L & Keyhole cơ bản',
+       algorithms: [
+         { name: 'F2L · Chèn cặp phải (R U R\')', moves: ['R', 'U', "R'"] },
+         { name: "F2L · Chèn cặp phải (U R U' R')", moves: ['U', 'R', "U'", "R'"] },
+         { name: "F2L · Chèn cặp trái (F' U' F)", moves: ["F'", "U'", 'F'] },
+         { name: 'Keyhole · Chèn cạnh khe FL qua DFR', moves: ["D'", "L'", "U'", 'L', 'D'] },
+         { name: 'Keyhole · Chèn cạnh khe BL qua DFR', moves: ['D2', "B'", "U'", 'B', 'D2'] }
+       ]
      },
      {
        title: 'EOLL · Tạo dấu thập vàng',
@@ -344,15 +369,26 @@ document.getElementById('reset-view-btn')?.addEventListener('click', () => {
        algorithms: items(algorithms.PLL_21, 'id')
      },
      {
-       title: 'M-slice · H/Z-perm và Roux',
+       title: 'M-slice · H/Z/U-perm và Roux',
        algorithms: [
          { name: 'H-perm · M-slice', moves: ['M2', 'U', 'M2', 'U2', 'M2', 'U', 'M2'] },
          { name: 'Z-perm · M-slice', moves: ['M2', 'U', 'M2', 'U', "M'", 'U2', 'M2', 'U2', "M'"] },
+         { name: 'Ua-perm · M-slice', moves: ['M2', 'U', 'M', 'U2', "M'", 'U', 'M2'] },
+         { name: 'Ub-perm · M-slice', moves: ['M2', "U'", 'M', 'U2', "M'", "U'", 'M2'] },
+         { name: 'Roux LSE · EO 4 cạnh (M/U)', moves: ["M'", 'U2', 'M', 'U2', "M'", 'U', "M'"] },
+         { name: 'Roux LSE · 3-cycle cạnh U/M', moves: ["M'", 'U2', 'M', 'U2'] },
          {
            name: 'Roux · Chuỗi thao tác M/U minh họa',
            moves: ["M'", 'U', 'M', "U'"],
            note: 'Chuỗi minh họa thao tác M/U, không phải công thức LSE tổng quát.'
          }
+       ]
+     },
+     {
+       title: 'Corners-First, Petrus & ZZ',
+       algorithms: [
+         { name: 'Corners-First · Hoán vị cạnh giữ 8 góc', moves: ['R2', 'U2', 'R2', 'U2', 'R2', 'U2'] },
+         { name: 'Petrus / ZZ · Trigger lật cạnh (EO)', moves: ['F', 'U', "F'"] }
        ]
      }
    ];
@@ -445,7 +481,10 @@ function stickerAtFace(st, x, y, z, key) {
   const index = stickerIndexAtFace(x, y, z, key);
   return index < 0 ? null : st[index];
 }
- function build3DCubeFromState(targetPivot, stickerArr, rotX, rotY) {
+function isSolverDemoMode() {
+  return Boolean(document.body?.classList?.contains?.('demo-mode'));
+}
+function build3DCubeFromState(targetPivot, stickerArr, rotX, rotY) {
   targetPivot.innerHTML = '';
   const list = [];
   for (let x = -1; x <= 1; x++) {
@@ -470,7 +509,7 @@ function stickerAtFace(st, x, y, z, key) {
           faceEl.style.transform = FACE_TRANSFORMS[k.key];
           if (stickerIndex >= 0) {
             faceEl.dataset.stickerIndex = String(stickerIndex);
-            if (stickerIndex % 9 !== 4) faceEl.classList.add('paintable');
+            if (stickerIndex % 9 !== 4 && !isSolverDemoMode()) faceEl.classList.add('paintable');
           }
           if (k.label) faceEl.textContent = k.label;
           el.appendChild(faceEl);
@@ -494,7 +533,7 @@ let solverCubies = [];
 let solverViewRotX = -26;
 let solverViewRotY = -36;
 let solverSelectedColor = 'y';
-let solverDurationMs = 850;
+let solverDurationMs = speedMsFromLevel(DEFAULT_SPEED_LEVEL);
 let solverStages = [];
 let solverFlatMoves = []; // [{ move, stageTitle, stageId, chipEl }]
 let solverCursor = 0;
@@ -559,6 +598,7 @@ function focusSolverStage(stageCard) {
   solverNetEl.appendChild(net);
 }
 function paintSolverSticker(index) {
+  if (isSolverDemoMode()) return;
   if (!Number.isInteger(index) || index < 0 || index >= 54 || index % 9 === 4) return;
   stopSolverPlayback();
   solverInitialState[index] = solverSelectedColor;
@@ -661,15 +701,19 @@ function paintSolverSticker(index) {
     : `Bước ${solverCursor} / ${solverFlatMoves.length}`;
   const prevBtn = document.getElementById('solver-prev-step');
   const nextBtn = document.getElementById('solver-next-step');
+  const toStartBtn = document.getElementById('solver-to-start');
+  const noDemoMoves = isSolverDemoMode() && solverFlatMoves.length === 0;
+  if (solverPlayBtn) solverPlayBtn.disabled = noDemoMoves;
+  if (toStartBtn) toStartBtn.disabled = noDemoMoves;
   if (prevBtn) {
     const prevMove = solverCursor > 0 ? solverFlatMoves[solverCursor - 1].move : '';
     prevBtn.textContent = prevMove ? `◀ ${prevMove}` : '◀';
-    prevBtn.disabled = solverCursor <= 0;
+    prevBtn.disabled = noDemoMoves || solverCursor <= 0;
   }
   if (nextBtn) {
     const nextMove = solverCursor < solverFlatMoves.length ? solverFlatMoves[solverCursor].move : '';
     nextBtn.textContent = nextMove ? `${nextMove} ▶` : '▶';
-    nextBtn.disabled = solverCursor >= solverFlatMoves.length;
+    nextBtn.disabled = noDemoMoves || solverCursor >= solverFlatMoves.length;
   }
 }
  function animateSolverMove(moveStr, isBackward, onFinish) {
@@ -777,6 +821,7 @@ function paintSolverSticker(index) {
  }
  function ensureInputFormulaPlan(startAtEnd = false) {
    if (solverFlatMoves.length > 0) return true;
+   if (isSolverDemoMode()) return false;
    const tokens = parseScrambleText(document.getElementById('solver-scramble-input')?.value || '');
    if (!tokens || tokens.length === 0) {
      solverErrEl.textContent = tokens
@@ -832,7 +877,8 @@ document.getElementById('solver-apply-scramble')?.addEventListener('click', () =
     prev = pick[0];
   }
   document.getElementById('solver-scramble-input').value = scram.join(' ');
-  document.getElementById('solver-apply-scramble').click();
+  applySolverScramble(scram, false);
+  solverStatusEl.textContent = `Đã trộn ${scram.length} nước xoay (bấm Áp Dụng hoặc ▶ để xem từng bước)`;
 });
  document.getElementById('solver-reset-solved')?.addEventListener('click', () => {
   stopSolverPlayback(true);
@@ -887,7 +933,13 @@ document.getElementById('solver-solve-btn')?.addEventListener('click', () => {
       ? solveCubeKeyhole(alignedState)
       : method === 'corners'
         ? solveCubeCornersFirst(alignedState)
-        : solveCubeLBL(alignedState);
+        : method === 'zz'
+          ? solveCubeZZ(alignedState)
+          : method === 'petrus'
+            ? solveCubePetrus(alignedState)
+            : method === 'roux'
+              ? solveCubeRoux(alignedState)
+              : solveCubeLBL(alignedState);
   if (!solveStages) {
     solverErrEl.textContent = 'Trạng thái khối này không thể giải được (bị lật lẻ 1 cạnh, xoay lẻ 1 góc hoặc đảo 2 mảnh). Hãy kiểm tra lại màu đã tô!';
     solverErrEl.style.display = 'block';
@@ -1056,7 +1108,7 @@ solverSceneEl?.addEventListener('pointerdown', e => {
   solverPointerStartX = e.clientX;
   solverPointerStartY = e.clientY;
   solverPointerMoved = false;
-  const paintFace = e.target.closest?.('.cubie-face.paintable');
+  const paintFace = !isSolverDemoMode() ? e.target.closest?.('.cubie-face.paintable') : null;
   solverPaintStickerIndex = paintFace ? Number(paintFace.dataset.stickerIndex) : null;
   solverSceneEl.setPointerCapture(e.pointerId);
 });
@@ -1085,13 +1137,18 @@ solverSceneEl?.addEventListener('pointercancel', () => {
   solverPaintStickerIndex = null;
   solverPointerMoved = false;
 });
- document.querySelectorAll('.solver-speed-btn[data-speed]').forEach(btn => {
-  btn.addEventListener('click', () => {
-    solverDurationMs = Number(btn.dataset.speed);
-    document.querySelectorAll('.solver-speed-btn[data-speed]').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-  });
-});
+const solverSpeedSlider = document.getElementById('solver-speed-slider');
+const solverSpeedValueEl = document.getElementById('solver-speed-value');
+function updateSolverSpeedFromSlider() {
+  if (!solverSpeedSlider) return;
+  const level = Math.max(1, Math.min(10, Number(solverSpeedSlider.value) || DEFAULT_SPEED_LEVEL));
+  solverSpeedSlider.value = String(level);
+  solverDurationMs = speedMsFromLevel(level);
+  if (solverSpeedValueEl) solverSpeedValueEl.textContent = `${level}/10`;
+}
+solverSpeedSlider?.addEventListener('input', updateSolverSpeedFromSlider);
+solverSpeedSlider?.addEventListener('change', updateSolverSpeedFromSlider);
+updateSolverSpeedFromSlider();
 document.getElementById('solver-reset-view')?.addEventListener('click', () => {
   solverViewRotX = -26;
   solverViewRotY = -36;
@@ -1136,12 +1193,13 @@ if (initialScrambleTokens) applySolverScramble(initialScrambleTokens, false);
   }
   if (isDemo) {
     document.body.classList.add('demo-mode');
+    solverPivotEl?.querySelectorAll('.cubie-face.paintable').forEach(el => el.classList.remove('paintable'));
     ['.mode-switch', '.diagram-header', '.scramble-row', '.palette-row', '.solver-method-controls', '#solver-method-detail-box', '.method-compare-box']
       .forEach(sel => document.querySelectorAll(sel).forEach(el => { el.style.display = 'none'; }));
   }
    const method = params.get('method');
   const methodSel = document.getElementById('solver-method-select');
-  if (method && methodSel && ['lbl', 'cfop', 'keyhole', 'corners'].includes(method)) {
+  if (method && methodSel && ['lbl', 'cfop', 'keyhole', 'corners', 'zz', 'petrus', 'roux'].includes(method)) {
     methodSel.value = method;
     methodSel.dispatchEvent(new Event('change'));
   }
@@ -1163,15 +1221,15 @@ if (initialScrambleTokens) applySolverScramble(initialScrambleTokens, false);
       };
       if (customPreset === 'guide-ex1') {
         customState = Array(54).fill('n');
-        customState[4] = 'y'; customState[22] = 'r'; customState[13] = 'b';
+        customState[4] = 'y'; customState[22] = 'r'; customState[13] = 'g';
         customState[24] = 'r'; customState[25] = 'r';
-        customState[16] = 'b'; customState[17] = 'b';
-        customState[8] = 'w'; customState[20] = 'r'; customState[9] = 'b';
-        customState[6] = 'g'; customState[18] = 'o';
+        customState[16] = 'g'; customState[17] = 'g';
+        customState[8] = 'w'; customState[20] = 'g'; customState[9] = 'r';
+        customState[6] = 'b'; customState[18] = 'o';
       } else if (customPreset === 'guide-ex2') {
         customState = Array(54).fill('n');
-        customState[4] = 'y'; customState[22] = 'r'; customState[13] = 'b';
-        customState[16] = 'b'; customState[32] = 'w';
+        customState[4] = 'y'; customState[22] = 'r'; customState[13] = 'g';
+        customState[16] = 'g'; customState[32] = 'w';
         customState[23] = 'w'; customState[12] = 'r';
       } else if (customPreset === 'guide-ex3') {
         customState = [...SOLVED];
@@ -1181,14 +1239,14 @@ if (initialScrambleTokens) applySolverScramble(initialScrambleTokens, false);
         for (let i = 36; i < 39; i++) customState[i] = 'n';
         for (let i = 45; i < 48; i++) customState[i] = 'n';
         customState[23] = 'n'; customState[12] = 'n';
-        customState[7] = 'b'; customState[19] = 'r';
+        customState[7] = 'g'; customState[19] = 'r';
       } else if (customPreset.startsWith('curr-')) {
         const makeOllEdgeState = orientedUpEdges => {
           const state = [...SOLVED];
           const topEdges = [
             { up: 1, side: 46, color: 'o' },
-            { up: 3, side: 37, color: 'g' },
-            { up: 5, side: 10, color: 'b' },
+            { up: 3, side: 37, color: 'b' },
+            { up: 5, side: 10, color: 'g' },
             { up: 7, side: 19, color: 'r' }
           ];
           topEdges.forEach(({ up, side, color }) => {
@@ -1207,35 +1265,35 @@ if (initialScrambleTokens) applySolverScramble(initialScrambleTokens, false);
           customState = [...SOLVED];
         } else if (customPreset === 'curr-corner-right') {
           setFaces(
-            ['n','n','n','n','y','n','n','n','r'],
-            ['w','n','n','n','b','n','n','b','b'],
-            ['n','n','b','n','r','n','r','r','n']
+            ['n','n','n','n','y','n','n','n','g'],
+            ['w','n','n','n','g','n','n','g','g'],
+            ['n','n','r','n','r','n','r','r','n']
           );
         } else if (customPreset === 'curr-corner-up') {
           setFaces(
             ['n','n','n','n','y','n','n','n','w'],
-            ['b','n','n','n','b','n','n','b','b'],
-            ['n','n','r','n','r','n','r','r','n']
+            ['r','n','n','n','g','n','n','g','g'],
+            ['n','n','g','n','r','n','r','r','n']
           );
         } else if (customPreset === 'curr-corner-front') {
           setFaces(
-            ['n','n','n','n','y','n','n','n','b'],
-            ['r','n','n','n','b','n','n','b','b'],
+            ['n','n','n','n','y','n','n','n','r'],
+            ['g','n','n','n','g','n','n','g','g'],
             ['n','n','w','n','r','n','r','r','n']
           );
         } else if (customPreset === 'curr-middle-right') {
           setFaces(
-            ['n','n','n','n','y','n','n','b','n'],
-            ['n','n','n','n','b','n','b','b','b'],
+            ['n','n','n','n','y','n','n','g','n'],
+            ['n','n','n','n','g','n','g','g','g'],
             ['n','r','n','n','r','n','r','r','r']
           );
         } else if (customPreset === 'curr-middle-left') {
           setFaces(
-            ['n','n','n','n','y','n','n','g','n'],
+            ['n','n','n','n','y','n','n','b','n'],
             ['n','n','n','n','n','n','n','n','n'],
             ['n','r','n','n','r','n','r','r','r'],
             ['n','n','n','n','n','n','n','n','n'],
-            ['n','n','n','n','g','n','g','g','g']
+            ['n','n','n','n','b','n','b','b','b']
           );
         } else if (customPreset === 'curr-middle-flipped') {
           customState = runMoveList([...SOLVED], invertMoveList(customMoves));
@@ -1250,41 +1308,32 @@ if (initialScrambleTokens) applySolverScramble(initialScrambleTokens, false);
         } else if (
           customPreset.startsWith('curr-pll-') ||
           customPreset.startsWith('curr-example-') ||
-          customPreset === 'curr-roux-lse'
+          customPreset.startsWith('curr-alg-') ||
+          customPreset === 'curr-roux-lse' ||
+          customPreset === 'curr-f2l-pair' ||
+          customPreset === 'curr-f2l-slot'
         ) {
           customState = runMoveList([...SOLVED], invertMoveList(customMoves));
-        } else if (customPreset === 'curr-f2l-pair') {
-          setFaces(
-            ['n','n','n','n','y','n','n','r','b'],
-            ['w','n','n','n','b','b','n','b','b'],
-            ['n','b','r','r','r','n','r','r','n']
-          );
-        } else if (customPreset === 'curr-f2l-slot') {
-          setFaces(
-            ['n','n','n','n','y','n','n','n','n'],
-            ['n','n','n','b','b','b','b','b','b'],
-            ['n','n','n','r','r','r','r','r','r']
-          );
         }
       }
       if (customPreset === 'guide-step-1') {
         setFaces(
           ['n','n','n','n','y','n','n','w','n'],
-          ['n','n','n','n','b','n','n','n','n'],
+          ['n','n','n','n','g','n','n','n','n'],
           ['n','r','n','n','r','n','n','r','n']
         );
       } else if (customPreset === 'guide-step-1-check') {
         setFaces(
           ['n','n','n','n','y','n','n','n','n'],
-          ['n','n','n','n','b','n','n','b','n'],
+          ['n','n','n','n','g','n','n','g','n'],
           ['n','n','n','n','r','n','n','r','n'],
           ['n','w','n','w','w','w','n','w','n']
         );
       } else if (customPreset === 'guide-step-2') {
         setFaces(
           ['n','n','n','n','y','n','n','n','w'],
-          ['b','n','n','n','b','n','n','b','b'],
-          ['n','n','r','n','r','n','r','r','n']
+          ['r','n','n','n','g','n','n','g','g'],
+          ['n','n','g','n','r','n','r','r','n']
         );
       } else if (
         customPreset === 'guide-step-2-orient' ||
@@ -1294,17 +1343,17 @@ if (initialScrambleTokens) applySolverScramble(initialScrambleTokens, false);
         customState = runMoveList([...SOLVED], invertMoveList(customMoves));
       } else if (customPreset === 'guide-step-3-right') {
         setFaces(
-          ['n','n','n','n','y','n','n','b','n'],
-          ['n','n','n','n','b','b','b','b','b'],
+          ['n','n','n','n','y','n','n','g','n'],
+          ['n','n','n','n','g','g','g','g','g'],
           ['n','r','n','n','r','n','r','r','r']
         );
       } else if (customPreset === 'guide-step-3-left') {
         setFaces(
-          ['n','n','n','n','y','n','n','g','n'],
+          ['n','n','n','n','y','n','n','b','n'],
           ['n','n','n','n','n','n','n','n','n'],
           ['n','r','n','n','r','n','r','r','r'],
           ['n','n','n','n','n','n','n','n','n'],
-          ['n','n','n','n','g','n','g','g','g']
+          ['n','n','n','n','b','n','b','b','b']
         );
       } else if (
         customPreset === 'guide-step-4a' ||

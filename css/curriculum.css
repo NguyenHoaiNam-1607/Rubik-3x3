@@ -240,6 +240,19 @@ iframe.demo-iframe { width: 100%; height: min(88vh, 840px); border: 0; display: 
   flex-direction: column;
 }
 
+/* Compact Algorithm Tables with Inline Isometric SVG + Demo */
+.alg-table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 10px 0 18px; border: 1px solid var(--border); border-radius: 12px; background: #fff; }
+.alg-table { width: 100%; border-collapse: collapse; margin: 0; font-size: 13.5px; }
+.alg-table th, .alg-table td { padding: 7px 9px; border-bottom: 1px solid var(--border); vertical-align: middle; text-align: left; }
+.alg-table thead th { background: #f8fafc; font-weight: 700; color: #0f172a; font-size: 12.5px; white-space: nowrap; }
+.alg-table tbody tr:last-child td { border-bottom: 0; }
+.alg-table tbody tr:hover { background: #f8fafc; }
+.alg-table td.alg-thumb { width: 82px; padding: 4px 6px; text-align: center; }
+.alg-table td.alg-thumb svg { width: 74px; height: auto; display: block; margin: auto; }
+.alg-table td.alg-demo-cell { width: 74px; text-align: center; white-space: nowrap; }
+.alg-table .demo-btn.alg-demo-btn { padding: 5px 10px; font-size: 12px; border-radius: 7px; gap: 4px; }
+.alg-table code { font-size: 12.5px; word-break: break-word; }
+
 @media (max-width: 640px) {
   .eyebrow { font-size: 11.5px; padding: 3px 9px; margin-bottom: 8px; }
   h1 { font-size: 21px; line-height: 1.25; }

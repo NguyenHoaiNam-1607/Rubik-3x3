@@ -1,7 +1,7 @@
 /**
  * Bộ dữ liệu công thức Rubik 3x3 chuẩn quốc tế (thuần 6 mặt U, D, R, L, F, B)
  * Quy ước hệ trục chuẩn của ứng dụng:
- *   U = Vàng (y), F = Đỏ (r), R = Xanh dương (b), D = Trắng (w), L = Xanh lá (g), B = Cam (o)
+ *   U = Vàng (y), F = Đỏ (r), R = Xanh lá (g), D = Trắng (w), L = Xanh dương (b), B = Cam (o)
  */
 (function (global) {
   'use strict';
@@ -20,7 +20,7 @@
     //   upSideB: màu Trắng hướng về mặt thứ 3 -> 4 bước (hoặc 3 bước)
     LBL_CORNER_INSERTS: [
       {
-        name: 'DFR', dIdx: [29, 26, 15], uIdx: [8, 20, 9], want: ['w', 'r', 'b'],
+        name: 'DFR', dIdx: [29, 26, 15], uIdx: [8, 20, 9], want: ['w', 'r', 'g'],
         pop: ['R', 'U', "R'"],
         insertByWhitePos: {
           0: ['R', 'U2', "R'", "U'", 'R', 'U', "R'"], // White on U (idx 8)
@@ -29,7 +29,7 @@
         }
       },
       {
-        name: 'DFL', dIdx: [27, 44, 24], uIdx: [6, 38, 18], want: ['w', 'g', 'r'],
+        name: 'DFL', dIdx: [27, 44, 24], uIdx: [6, 38, 18], want: ['w', 'b', 'r'],
         pop: ["L'", "U'", 'L'],
         insertByWhitePos: {
           0: ["L'", 'U2', 'L', 'U', "L'", "U'", 'L'], // White on U (idx 6)
@@ -38,7 +38,7 @@
         }
       },
       {
-        name: 'DBL', dIdx: [33, 53, 42], uIdx: [0, 47, 36], want: ['w', 'o', 'g'],
+        name: 'DBL', dIdx: [33, 53, 42], uIdx: [0, 47, 36], want: ['w', 'o', 'b'],
         pop: ["B'", "U'", 'B'],
         insertByWhitePos: {
           0: ["B'", 'U2', 'B', 'U', "B'", "U'", 'B'], // White on U (idx 0)
@@ -47,7 +47,7 @@
         }
       },
       {
-        name: 'DBR', dIdx: [35, 17, 51], uIdx: [2, 11, 45], want: ['w', 'b', 'o'],
+        name: 'DBR', dIdx: [35, 17, 51], uIdx: [2, 11, 45], want: ['w', 'g', 'o'],
         pop: ["R'", "U'", 'R'],
         insertByWhitePos: {
           0: ["R'", 'U2', 'R', 'U', "R'", "U'", 'R'], // White on U (idx 2)
